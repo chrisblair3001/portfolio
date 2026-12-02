@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEdgeFade } from '../hooks/useEdgeFade'
 import ExpandableImage from './ExpandableImage'
 import Lightbox from './Lightbox'
 import type { CaseStudyImage } from '../data/caseStudyTypes'
@@ -48,44 +49,12 @@ type StripProps = {
   children?: React.ReactNode
 }
 
-// The longest the fade gets, and the share of the row's width it may take on a narrow screen.
-const FADE_MAX_PX = 72
-const FADE_MAX_SHARE = 0.16
-
 function Strip({ images, onOpen, inset = '', children }: StripProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   // The edge fade is a CSS mask (.edge-fade) driven by custom properties on the wrapper.
-  // Writing them straight to the element keeps scrolling smooth, with no React re-render per scroll
-  // event. Each side fades in over one fade length of scrolling and out again at the far end.
-  useEffect(() => {
-    const root = rootRef.current
-    const el = scrollRef.current
-    if (!root || !el) return
-
-    const update = () => {
-      const full = Math.min(FADE_MAX_PX, el.clientWidth * FADE_MAX_SHARE)
-      const maxScroll = el.scrollWidth - el.clientWidth
-      const left = Math.min(Math.max(el.scrollLeft, 0), full)
-      const right = Math.min(Math.max(maxScroll - el.scrollLeft, 0), full)
-      const set = (name: string, value: string) => root.style.setProperty(name, value)
-      set('--fade-l', `${left}px`)
-      set('--fade-r', `${right}px`)
-    }
-
-    update()
-    el.addEventListener('scroll', update, { passive: true })
-    // Images change the row's width as they load, so watch each one as well as the row.
-    const resizeObserver = new ResizeObserver(update)
-    resizeObserver.observe(el)
-    Array.from(el.children).forEach((child) => resizeObserver.observe(child))
-
-    return () => {
-      el.removeEventListener('scroll', update)
-      resizeObserver.disconnect()
-    }
-  }, [images])
+  useEdgeFade(rootRef, scrollRef, [images])
 
   return (
     <div ref={rootRef} className="relative">
