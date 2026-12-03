@@ -15,13 +15,13 @@ export const WHISPER = {
   swirl: 0.1, // spin around the text's centre
   float: 0.95, // upward drift while loose (negative falls)
   noise: 0.63, // random wander, and a shimmer while re-forming
-  scatter: 310, // ms the dust floats before re-forming
-  pull: 0.07, // spring strength towards the new text
+  scatter: 220, // ms the dust floats before re-forming
+  pull: 0.09, // spring strength towards the new text
   damping: 0.665, // velocity kept per frame
   order: 1, // 0 keeps dots in order left to right, 1 sends each anywhere
-  stagger: 1.15, // delay sweeping across the text while re-forming
+  stagger: 0.75, // delay sweeping across the text while re-forming
   origin: 0, // where the stagger starts: 0 left, 0.5 centre, 1 right
-  solid: 1200, // ms crossfade from dots to the solid text
+  solid: 800, // ms crossfade from dots to the solid text
   cursor: 1.1, // how hard the pointer pushes the dust
   hold: 3.2, // seconds each item stays
 }
