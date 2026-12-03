@@ -5,11 +5,13 @@ import beachPhoto from '../assets/about-beach.webp'
 import bassPhoto from '../assets/about-bass.webp'
 import concertPhoto from '../assets/about-concert.webp'
 import chrisPortrait from '../assets/chris-portrait.jpg'
+import ParticleText, { type Piece } from './ParticleText'
 
 const EMAIL = 'chrblair@gmail.com'
 const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent('Hello from chrisblair.design')}`
 const LINKEDIN = 'https://www.linkedin.com/in/chris-blair-5526a16'
 const QUOTE_SECONDS = 8
+const QUOTE_MOTION = { hold: QUOTE_SECONDS }
 
 const QUOTES = [
   {
@@ -23,6 +25,13 @@ const QUOTES = [
     role: 'Director of Product, Airia',
   },
 ]
+
+// Each quote as particle text, with its marks in the accent colour.
+const QUOTE_ITEMS: Piece[][] = QUOTES.map((q) => [
+  { text: '“', className: 'text-accent' },
+  { text: q.text },
+  { text: '”', className: 'text-accent' },
+])
 
 // The prints, back to front. `stack` is the resting pile and `fan` is the spread on hover, as an
 // offset from the centre of the collage and a rotation.
@@ -42,16 +51,12 @@ export default function Bio() {
   const reduceMotion = useReducedMotion()
   const [quote, setQuote] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [fanned, setFanned] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const narrow = useNarrow()
+  // Phones have no hover, and a closed stack hides most of the photos, so there the fan stays open.
+  const fanned = hovered || narrow
   const [pointer, setPointer] = useState({ x: 0, y: 0 })
   const frame = useRef(0)
-
-  // Rotate the quotes. Hovering or focusing a quote holds it, and reduced motion keeps the first.
-  useEffect(() => {
-    if (reduceMotion || paused) return
-    const id = window.setInterval(() => setQuote((q) => (q + 1) % QUOTES.length), QUOTE_SECONDS * 1000)
-    return () => window.clearInterval(id)
-  }, [reduceMotion, paused])
 
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
@@ -78,44 +83,46 @@ export default function Bio() {
     >
       <h2 className={`${MONO} text-label`}>// About</h2>
 
-      {/* Every quote sits in the same grid cell, so the block is as tall as the longest one and
-          nothing below it jumps when they change. Only the current one is visible. */}
-      <div
-        className="-mt-6 grid"
+      {/* The quotes turn to dust and re-form as the next one. Hovering or focusing a quote holds
+          it, and reduced motion keeps the first. Every quote and caption also sits invisibly in the
+          same place, so the block is as tall as the longest and nothing below it jumps. */}
+      <figure
+        className="-mt-6 m-0 flex flex-col gap-8"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
       >
-        {QUOTES.map((q, i) => {
-          const current = i === quote
-          return (
-            <figure
-              key={current ? `current-${quote}` : q.name}
-              aria-hidden={!current}
-              className={`m-0 flex flex-col gap-8 [grid-area:1/1] ${current ? '' : 'invisible'}`}
+        <blockquote
+          aria-label={QUOTES.map((q) => `“${q.text}” ${q.name}, ${q.role}`).join(' ')}
+          className="m-0 max-w-[1000px] font-display text-[clamp(32px,4.6vw,48px)] leading-[1.08] font-bold tracking-[-0.04em] text-pretty text-heading"
+        >
+          <span aria-hidden="true">
+            <ParticleText
+              items={QUOTE_ITEMS}
+              animate={!reduceMotion}
+              settings={QUOTE_MOTION}
+              paused={paused}
+              onIndex={setQuote}
+              block
+            />
+          </span>
+        </blockquote>
+        <figcaption aria-hidden="true" className={`${MONO} grid text-muted`}>
+          {QUOTES.map((q, i) => (
+            <span
+              key={i === quote ? `current-${quote}` : q.name}
+              className={`[grid-area:1/1] ${i === quote ? '' : 'invisible'}`}
+              style={i === quote && !reduceMotion ? { animation: 'fade-in 0.6s ease 0.5s both' } : undefined}
             >
-              <blockquote
-                className="m-0 max-w-[1000px] font-display text-[clamp(32px,4.6vw,48px)] leading-[1.08] font-bold tracking-[-0.04em] text-pretty text-heading"
-                style={current && !reduceMotion ? { animation: `wipe-in 0.9s cubic-bezier(0.65, 0, 0.35, 1) both` } : undefined}
-              >
-                <span className="text-accent">“</span>
-                {q.text}
-                <span className="text-accent">”</span>
-              </blockquote>
-              <figcaption
-                className={`${MONO} text-muted`}
-                style={current && !reduceMotion ? { animation: 'fade-in 0.5s ease 0.6s both' } : undefined}
-              >
-                <span className="text-ink">{q.name}</span> · {q.role}
-              </figcaption>
-            </figure>
-          )
-        })}
-      </div>
+              <span className="text-ink">{q.name}</span> · {q.role}
+            </span>
+          ))}
+        </figcaption>
+      </figure>
 
       <div className="flex flex-wrap items-center gap-x-20 gap-y-12 border-t border-hairline pt-12">
-        <div className="flex flex-[1_1_420px] flex-col gap-6">
+        <div className="flex min-w-0 flex-[1_1_min(420px,100%)] flex-col gap-6">
           <div className="flex flex-col gap-1">
             <p className="text-[18px] font-bold text-heading">Chris Blair</p>
             <p className={`${MONO} text-label`}>Design leader · Atlanta</p>
@@ -139,11 +146,12 @@ export default function Bio() {
           </div>
         </div>
 
-        <div className="flex flex-[1_1_420px] justify-center">
+        {/* On phones the collage is drawn at 60% and shifted to centre the open fan. */}
+        <div className="relative flex h-[250px] min-w-0 flex-[1_1_min(420px,100%)] justify-center sm:h-[360px]">
           <div
-            className="relative h-[360px] w-[440px] max-w-full shrink-0"
-            onPointerEnter={(e) => !reduceMotion && e.pointerType === 'mouse' && setFanned(true)}
-            onPointerLeave={() => setFanned(false)}
+            className="absolute top-1/2 left-1/2 h-[360px] w-[440px] shrink-0 -translate-1/2 max-sm:translate-x-[calc(-50%+16px)] max-sm:scale-[0.6]"
+            onPointerEnter={(e) => !reduceMotion && e.pointerType === 'mouse' && setHovered(true)}
+            onPointerLeave={() => setHovered(false)}
           >
             {PRINTS.map((p, n) => {
               const [x, y, r] = fanned ? p.fan : p.stack
@@ -168,4 +176,17 @@ export default function Bio() {
       </div>
     </section>
   )
+}
+
+// Whether the screen is phone-sized (below Tailwind's sm breakpoint).
+function useNarrow() {
+  const query = '(max-width: 639px)'
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
+  useEffect(() => {
+    const m = window.matchMedia(query)
+    const on = () => setNarrow(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return narrow
 }

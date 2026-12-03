@@ -1,51 +1,82 @@
 import { useEffect, useRef } from 'react'
 
-// The rotating phrase in the hero headline. Every few seconds the gradient words break into dust,
-// the dust drifts, then pours into the next phrase and crossfades back to solid text. Hovering the
-// words with a mouse dusts them locally. Tuned in the Whisper particle tuner.
-const SETTINGS = {
+// Text that changes by turning to dust. Every few seconds the current item breaks into dots in its
+// own colours, the dust drifts, then pours into the next item and crossfades back to solid text.
+// Hovering it with a mouse dusts it locally. Used for the hero phrase and the About quotes. The
+// default motion was tuned in the Whisper particle tuner.
+//
+// Every item is also rendered invisibly in the same grid cell, so the block is always as big as the
+// biggest item and nothing around it moves when the text changes.
+
+export const WHISPER = {
   density: 1.75, // pixels between sampled dots
   size: 0.75, // dot radius relative to the spacing
-  burst: 10, // outward kick when the phrase dissolves
-  swirl: 0.1, // spin around the phrase's centre
+  burst: 10, // outward kick when the text dissolves
+  swirl: 0.1, // spin around the text's centre
   float: 0.95, // upward drift while loose (negative falls)
   noise: 0.63, // random wander, and a shimmer while re-forming
   scatter: 310, // ms the dust floats before re-forming
-  pull: 0.07, // spring strength towards the new phrase
+  pull: 0.07, // spring strength towards the new text
   damping: 0.665, // velocity kept per frame
   order: 1, // 0 keeps dots in order left to right, 1 sends each anywhere
-  stagger: 1.15, // delay sweeping across the phrase while re-forming
+  stagger: 1.15, // delay sweeping across the text while re-forming
   origin: 0, // where the stagger starts: 0 left, 0.5 centre, 1 right
   solid: 1200, // ms crossfade from dots to the solid text
   cursor: 1.1, // how hard the pointer pushes the dust
-  hold: 3.2, // seconds each phrase stays
+  hold: 3.2, // seconds each item stays
 }
+export type ParticleSettings = typeof WHISPER
 
-const G1 = [198, 244, 50] // --color-g1
-const G2 = [53, 224, 196] // --color-g2
+/**
+ * One run of text in an item. A className can change its colour, e.g. a quote mark in the accent.
+ * A fixed piece leads every item and never dissolves: it is drawn once, solid, over its place.
+ */
+export type Piece = { text: string; className?: string; fixed?: boolean }
+
+// Text with no colour of its own (a gradient clipped to the text) gets dots from this gradient,
+// matching --color-g1 to --color-g2 across 60% of the block.
+const G1 = [198, 244, 50]
+const G2 = [53, 224, 196]
 const BUCKETS = 12
-const COLOURS = Array.from({ length: BUCKETS }, (_, z) => {
+const GRADIENT = Array.from({ length: BUCKETS }, (_, z) => {
   const f = z / (BUCKETS - 1)
   return `rgb(${G1.map((c, i) => Math.round(c + (G2[i] - c) * f)).join(',')})`
 })
 
-// How far past the headline the dust may travel before it is cut off.
+// How far past the text the dust may travel before it is cut off.
 const BLEED = 140
 
-type Dot = { x: number; y: number; b: number }
+type Dot = { x: number; y: number; c: number }
 type Sample = { pts: Dot[]; left: number; right: number; top: number; bottom: number; cx: number; cy: number }
-type Particle = { x: number; y: number; vx: number; vy: number; tx: number; ty: number; b: number; act: number; r: number; die: boolean }
+type Particle = { x: number; y: number; vx: number; vy: number; tx: number; ty: number; c: number; act: number; r: number; die: boolean }
 
-// Each word is its own nowrap span so the phrase only breaks between words, and each word carries a
-// zero-size marker whose bottom edge is the text baseline.
-function fill(el: HTMLElement, phrase: string) {
+// Each word is its own nowrap span (so lines only break between words) holding a span per piece,
+// plus a zero-size marker whose bottom edge is the text baseline.
+function fill(el: HTMLElement, item: Piece[]) {
+  const words: Piece[][] = [[]]
+  for (const piece of item) {
+    piece.text.split(' ').forEach((part, i) => {
+      if (i > 0) words.push([])
+      if (part) words[words.length - 1].push({ text: part, className: piece.className })
+    })
+  }
   el.replaceChildren()
-  phrase.split(' ').forEach((word, i) => {
+  words.filter((w) => w.length).forEach((word, i) => {
     if (i) el.append(' ')
     const w = document.createElement('span')
-    w.dataset.word = word
+    w.dataset.word = ''
     w.style.whiteSpace = 'nowrap'
-    w.append(word)
+    for (const piece of word) {
+      const s = document.createElement('span')
+      s.dataset.piece = ''
+      if (piece.className) s.className = piece.className
+      if (piece.fixed) {
+        s.dataset.fixed = ''
+        s.style.visibility = 'hidden'
+      }
+      s.textContent = piece.text
+      w.append(s)
+    }
     const base = document.createElement('span')
     base.style.cssText = 'display:inline-block;width:0;height:0'
     w.append(base)
@@ -53,21 +84,83 @@ function fill(el: HTMLElement, phrase: string) {
   })
 }
 
-export default function ParticlePhrase({ phrases, animate }: { phrases: string[]; animate: boolean }) {
-  const phraseRef = useRef<HTMLSpanElement>(null)
+const transparent = (colour: string) => colour === 'transparent' || /rgba\(.*,\s*0\)$/.test(colour)
+
+export default function ParticleText({
+  items,
+  animate,
+  settings,
+  paused = false,
+  onIndex,
+  className = '',
+  block = false,
+  wrapClassName = '',
+  justify = 'justify-self-center',
+}: {
+  items: Piece[][]
+  animate: boolean
+  settings?: Partial<ParticleSettings>
+  /** Holds the current item (e.g. while it's hovered). Dusting with the cursor still works. */
+  paused?: boolean
+  /** Called with the new item's index as each one forms. */
+  onIndex?: (index: number) => void
+  /** Classes for the text itself, e.g. a gradient. */
+  className?: string
+  /** A block that fills its line, instead of an inline block centred on it. */
+  block?: boolean
+  /** Extra classes for the wrapper, e.g. to make it a full-width block on small screens only. */
+  wrapClassName?: string
+  /** How the live text sits in its block when it isn't a full-width block. */
+  justify?: string
+}) {
+  const textRef = useRef<HTMLSpanElement>(null)
+  const leadRef = useRef<HTMLSpanElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const pausedRef = useRef(paused)
+  const onIndexRef = useRef(onIndex)
+  useEffect(() => {
+    pausedRef.current = paused
+    onIndexRef.current = onIndex
+  })
 
   useEffect(() => {
-    const el = phraseRef.current
+    const el = textRef.current
     const canvas = canvasRef.current
     if (!el) return
-    fill(el, phrases[0])
-    if (!animate || !canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+    fill(el, items[0])
 
-    const p = SETTINGS
+    // Lay the solid copy of a fixed lead (e.g. "for") exactly over its hidden place in the text.
+    const lead = leadRef.current
+    const placeLead = () => {
+      const spot = el.querySelector<HTMLElement>('[data-fixed]')
+      const wrap = el.parentElement
+      if (!lead || !spot || !wrap) return
+      const a = spot.getBoundingClientRect()
+      const b = wrap.getBoundingClientRect()
+      lead.style.left = `${a.left - b.left}px`
+      lead.style.top = `${a.top - b.top}px`
+    }
+    placeLead()
+    const leadRo = new ResizeObserver(placeLead)
+    if (lead && el.parentElement) leadRo.observe(el.parentElement)
+    document.fonts?.ready.then(placeLead)
+
+    if (!animate || !canvas) return () => leadRo.disconnect()
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return () => leadRo.disconnect()
+
+    const p = { ...WHISPER, ...settings }
     const dpr = Math.min(2, window.devicePixelRatio || 1)
+    const colours = [...GRADIENT]
+    const colourIndex = new Map<string, number>()
+    const solid = (c: string) => {
+      let i = colourIndex.get(c)
+      if (i === undefined) {
+        i = colours.push(c) - 1
+        colourIndex.set(c, i)
+      }
+      return i
+    }
     let w = 0
     let h = 0
     let idx = 0
@@ -95,19 +188,18 @@ export default function ParticlePhrase({ phrases, animate }: { phrases: string[]
       cur = null
     }
 
-    // Draw each word of the phrase in its exact font and position, then keep a dot wherever it inked.
+    // Draw each word, piece by piece, in its exact font, colour and position, then keep a dot
+    // wherever it inked.
     const sample = (): Sample => {
       const c0 = canvas.getBoundingClientRect()
-      const pr = el.getBoundingClientRect()
+      const tr = el.getBoundingClientRect()
       const pts: Dot[] = []
-      const gl = pr.left - c0.left
-      const gw = pr.width || 1
+      const gl = tr.left - c0.left
+      const gw = tr.width || 1
       for (const word of el.querySelectorAll<HTMLElement>('[data-word]')) {
-        const text = word.dataset.word ?? ''
-        const cs = getComputedStyle(word)
-        const fs = parseFloat(cs.fontSize) || 100
         const wr = word.getBoundingClientRect()
         const br = (word.lastElementChild as HTMLElement).getBoundingClientRect()
+        const fs = parseFloat(getComputedStyle(word).fontSize) || 100
         const pad = fs * 0.5
         const W = Math.ceil(wr.width + pad * 2)
         const H = Math.ceil(fs * 1.6)
@@ -117,30 +209,36 @@ export default function ParticlePhrase({ phrases, animate }: { phrases: string[]
         off.height = H
         const g = off.getContext('2d', { willReadFrequently: true })
         if (!g) continue
-        g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
-        if ('letterSpacing' in g && cs.letterSpacing !== 'normal') g.letterSpacing = cs.letterSpacing
-        g.textBaseline = 'alphabetic'
-        g.fillStyle = '#fff'
-        g.fillText(text, pad, by)
-        const data = g.getImageData(0, 0, W, H).data
         const ox = wr.left - c0.left - pad
         const oy = br.bottom - c0.top - by
-        const step = p.density
-        for (let y = 0; y < H; y += step) {
-          for (let x = 0; x < W; x += step) {
-            const jx = Math.min(W - 1, Math.max(0, Math.round(x + (Math.random() - 0.5) * step)))
-            const jy = Math.min(H - 1, Math.max(0, Math.round(y + (Math.random() - 0.5) * step)))
-            if (data[(jy * W + jx) * 4 + 3] > 110) {
-              const X = ox + jx
-              const f = Math.min(1, Math.max(0, (X - gl) / (gw * 0.6)))
-              pts.push({ x: X, y: oy + jy, b: Math.round(f * (BUCKETS - 1)) })
+        for (const piece of word.querySelectorAll<HTMLElement>('[data-piece]:not([data-fixed])')) {
+          const cs = getComputedStyle(piece)
+          const pr = piece.getBoundingClientRect()
+          g.clearRect(0, 0, W, H)
+          g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+          if ('letterSpacing' in g) g.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing
+          g.textBaseline = 'alphabetic'
+          g.fillStyle = '#fff'
+          g.fillText(piece.textContent ?? '', pr.left - wr.left + pad, by)
+          const own = transparent(cs.color) ? -1 : solid(cs.color)
+          const data = g.getImageData(0, 0, W, H).data
+          const step = p.density
+          for (let y = 0; y < H; y += step) {
+            for (let x = 0; x < W; x += step) {
+              const jx = Math.min(W - 1, Math.max(0, Math.round(x + (Math.random() - 0.5) * step)))
+              const jy = Math.min(H - 1, Math.max(0, Math.round(y + (Math.random() - 0.5) * step)))
+              if (data[(jy * W + jx) * 4 + 3] > 110) {
+                const X = ox + jx
+                const c = own >= 0 ? own : Math.round(Math.min(1, Math.max(0, (X - gl) / (gw * 0.6))) * (BUCKETS - 1))
+                pts.push({ x: X, y: oy + jy, c })
+              }
             }
           }
         }
       }
-      const left = pr.left - c0.left
-      const top = pr.top - c0.top
-      return { pts, left, right: left + pr.width, top, bottom: top + pr.height, cx: left + pr.width / 2, cy: top + pr.height / 2 }
+      const left = tr.left - c0.left
+      const top = tr.top - c0.top
+      return { pts, left, right: left + tr.width, top, bottom: top + tr.height, cx: left + tr.width / 2, cy: top + tr.height / 2 }
     }
 
     const setSolid = (o: number, ms: number) => {
@@ -162,7 +260,7 @@ export default function ParticlePhrase({ phrases, animate }: { phrases: string[]
       const hw = (S.right - S.left) / 2 || 1
       const hh = (S.bottom - S.top) / 2 || 1
       parts = S.pts.map((q) => {
-        const o: Particle = { x: q.x, y: q.y, vx: 0, vy: 0, tx: q.x, ty: q.y, b: q.b, act: 0, r: 0.7 + Math.random() * 0.6, die: false }
+        const o: Particle = { x: q.x, y: q.y, vx: 0, vy: 0, tx: q.x, ty: q.y, c: q.c, act: 0, r: 0.7 + Math.random() * 0.6, die: false }
         if (!poke && p.burst > 0) {
           const dx = (q.x - S.cx) / hw
           const dy = (q.y - S.cy) / hh
@@ -181,16 +279,18 @@ export default function ParticlePhrase({ phrases, animate }: { phrases: string[]
       nearAt = t
     }
 
-    // Swap in the next phrase and send every dot to a point on it. Dots left over fade out.
-    const switchPhrase = (t: number) => {
-      idx = (idx + 1) % phrases.length
-      fill(el, phrases[idx])
+    // Swap in the next item and send every dot to a point on it. Dots left over fade out.
+    const switchItem = (t: number) => {
+      idx = (idx + 1) % items.length
+      fill(el, items[idx])
+      placeLead()
+      onIndexRef.current?.(idx)
       const S = (cur = sample())
       if (!S.pts.length) return
       const tg = S.pts.slice()
       while (parts.length < tg.length) {
         const s = parts[Math.floor(Math.random() * parts.length)] ?? { x: S.cx, y: S.cy, vx: 0, vy: 0 }
-        parts.push({ x: s.x, y: s.y, vx: s.vx, vy: s.vy, tx: 0, ty: 0, b: 0, act: 0, r: 0.7 + Math.random() * 0.6, die: false })
+        parts.push({ x: s.x, y: s.y, vx: s.vx, vy: s.vy, tx: 0, ty: 0, c: 0, act: 0, r: 0.7 + Math.random() * 0.6, die: false })
       }
       parts.sort((a, b) => a.x - b.x)
       tg.sort((a, b) => a.x - b.x)
@@ -206,7 +306,7 @@ export default function ParticlePhrase({ phrases, animate }: { phrases: string[]
       const aim = (q: Particle, g: Dot, die: boolean) => {
         q.tx = g.x
         q.ty = g.y
-        q.b = g.b
+        q.c = g.c
         q.die = die
         q.act = t + p.stagger * 900 * Math.min(1, Math.abs(g.x - oc) / oR)
       }
@@ -243,11 +343,11 @@ export default function ParticlePhrase({ phrases, animate }: { phrases: string[]
       for (let pass = 0; pass < 2; pass++) {
         ctx.globalAlpha = pass ? partOp * dieA : partOp
         if (ctx.globalAlpha <= 0.01) continue
-        for (let b = 0; b < BUCKETS; b++) {
-          ctx.fillStyle = COLOURS[b]
+        for (let c = 0; c < colours.length; c++) {
+          ctx.fillStyle = colours[c]
           ctx.beginPath()
           for (const q of parts) {
-            if (q.b !== b || q.die !== !!pass) continue
+            if (q.c !== c || q.die !== !!pass) continue
             const rad = base * q.r
             ctx.moveTo(q.x + rad, q.y)
             ctx.arc(q.x, q.y, rad, 0, Math.PI * 2)
@@ -263,10 +363,8 @@ export default function ParticlePhrase({ phrases, animate }: { phrases: string[]
       const k = (last ? Math.min(48, t - last) : 16.7) / 16.667
       last = t
       if (mode === 'solid') {
-        if (!visible) {
-          nextAt = Math.max(nextAt, t + 600)
-          return
-        }
+        if (!visible || pausedRef.current) nextAt = Math.max(nextAt, t + 600)
+        if (!visible) return
         if (p.cursor > 0 && px !== null) {
           if (!cur) cur = sample()
           if (near(cur)) dissolve(t, true)
@@ -325,7 +423,7 @@ export default function ParticlePhrase({ phrases, animate }: { phrases: string[]
       }
       const avg = cnt ? err / cnt : 0
       const since = t - phaseAt
-      if (mode === 'scatter' && since >= p.scatter) switchPhrase(t)
+      if (mode === 'scatter' && since >= p.scatter) switchItem(t)
       else if (mode === 'form' && ((avg < 0.6 && since > 300 + p.stagger * 900) || since > 6000)) settle(t)
       else if (mode === 'poke') {
         if (near(S)) nearAt = t
@@ -365,31 +463,46 @@ export default function ParticlePhrase({ phrases, animate }: { phrases: string[]
     window.addEventListener('pointermove', onMove)
     document.documentElement.addEventListener('pointerleave', onLeave)
     size()
+    let cancelled = false
     const start = () => {
+      if (cancelled) return
       cur = null
       frame = requestAnimationFrame(tick)
     }
-    let cancelled = false
-    ;(document.fonts?.ready ?? Promise.resolve()).then(() => !cancelled && start(), () => !cancelled && start())
+    ;(document.fonts?.ready ?? Promise.resolve()).then(start, start)
 
     return () => {
       cancelled = true
       cancelAnimationFrame(frame)
       ro.disconnect()
+      leadRo.disconnect()
       io.disconnect()
       window.removeEventListener('pointermove', onMove)
       document.documentElement.removeEventListener('pointerleave', onLeave)
       el.style.opacity = ''
       el.style.transition = ''
     }
-  }, [phrases, animate])
+  }, [items, animate, settings])
 
+  // Padding with an equal negative margin keeps overhangs and descenders inside a clipped gradient.
+  const text = `-mx-[0.14em] -my-[0.2em] px-[0.14em] py-[0.2em] [grid-area:1/1] ${className}`
   return (
-    <>
-      <span
-        ref={phraseRef}
-        className="-mx-[0.14em] -my-[0.2em] inline-block px-[0.14em] py-[0.2em] bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g2)_60%)] bg-clip-text text-transparent [-webkit-background-clip:text]"
-      />
+    <span className={`relative ${block ? 'grid' : 'inline-grid'} ${wrapClassName}`}>
+      {items.map((item, i) => (
+        <span key={i} aria-hidden="true" className={`invisible ${text}`}>
+          {item.map((piece, j) => (
+            <span key={j} className={piece.className}>
+              {piece.text}
+            </span>
+          ))}
+        </span>
+      ))}
+      {items[0][0]?.fixed && (
+        <span ref={leadRef} aria-hidden="true" className={`absolute whitespace-nowrap ${items[0][0].className ?? ''}`}>
+          {items[0][0].text.trim()}
+        </span>
+      )}
+      <span ref={textRef} className={`${text} ${block ? "" : justify} self-start`} />
       {animate && (
         <canvas
           ref={canvasRef}
@@ -398,6 +511,6 @@ export default function ParticlePhrase({ phrases, animate }: { phrases: string[]
           style={{ inset: -BLEED, width: `calc(100% + ${BLEED * 2}px)`, height: `calc(100% + ${BLEED * 2}px)` }}
         />
       )}
-    </>
+    </span>
   )
 }
