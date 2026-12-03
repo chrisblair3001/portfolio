@@ -28,9 +28,9 @@ const QUOTES = [
 // offset from the centre of the collage and a rotation.
 const PRINTS = [
   { src: beachPhoto, alt: 'Chris and his wife on the beach', stack: [-26, 6, -7], fan: [-150, 26, -16] },
-  { src: concertPhoto, alt: 'Chris and his daughter at a concert', stack: [-9, 0, -2], fan: [-55, 4, -6] },
-  { src: bassPhoto, alt: 'Playing bass at home', stack: [9, 2, 4], fan: [60, 6, 8] },
-  { src: chrisPortrait, alt: 'Chris Blair', stack: [0, 0, 1], fan: [150, 28, 15], position: '50% 18%' },
+  { src: concertPhoto, alt: 'Chris and his daughter at a concert', stack: [-9, 0, -2], fan: [-62, 4, -6] },
+  { src: bassPhoto, alt: 'Playing bass at home', stack: [9, 2, 4], fan: [22, 6, 8] },
+  { src: chrisPortrait, alt: 'Chris Blair', stack: [0, 0, 1], fan: [100, 24, 13], position: '50% 18%' },
 ]
 
 const MONO = 'font-mono text-[13px] font-medium tracking-[0.06em] uppercase'
