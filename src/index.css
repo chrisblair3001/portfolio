@@ -99,6 +99,17 @@ body {
   mask-composite: intersect;
 }
 
+/* The hero's work wall: each column holds its shots three times and moves by one third. */
+@keyframes wall-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-33.3333%); }
+}
+
+@keyframes wall-down {
+  from { transform: translateY(-33.3333%); }
+  to { transform: translateY(0); }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
