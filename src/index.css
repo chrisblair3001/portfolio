@@ -273,3 +273,13 @@ body {
     line-height: 1.4 !important;
   }
 }
+
+/* About section: each rotating quote is revealed left to right, then its credit fades in. */
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

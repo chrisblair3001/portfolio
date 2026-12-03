@@ -16,7 +16,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The About section on the home page: a green label, two paragraphs, email and LinkedIn pills, and the portrait. */
+/** The About section on the home page: a rotating colleague quote, the player-coach bio with contact pills, and a stack of photo prints that fans out on hover. */
 export const Default: Story = {}
 
 export const OnPhone: Story = { globals: { viewport: { value: 'phone' } } }
