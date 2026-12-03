@@ -44,7 +44,7 @@ const PRINTS = [
 
 const MONO = 'font-mono text-[13px] font-medium tracking-[0.06em] uppercase'
 const PILL =
-  'rounded-full border border-border bg-bg px-6 py-3 text-[13px] font-semibold text-ink transition-colors duration-200 hover:bg-ink hover:text-bg'
+  'rounded-full border border-border bg-bg px-6 py-3 text-center text-[13px] font-semibold whitespace-nowrap text-ink transition-colors duration-200 hover:bg-ink hover:text-bg max-sm:flex-1 max-sm:px-2'
 const EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)'
 
 export default function Bio() {
@@ -134,7 +134,8 @@ export default function Bio() {
             problem through than send notes from a distance. The best leaders I’ve had could still do the
             job, and that’s the kind of leader I try to be.
           </p>
-          <div className="flex flex-wrap gap-3">
+          {/* On phones the three share one row equally instead of wrapping. */}
+          <div className="flex gap-3 max-sm:gap-2">
             <a href={MAILTO} className={PILL}>
               Email me
             </a>
