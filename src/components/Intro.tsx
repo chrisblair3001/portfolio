@@ -14,7 +14,9 @@ export default function Intro() {
       className="relative m-0 w-full text-center font-display text-[clamp(40px,8.3vw,107px)] leading-[0.92] font-bold tracking-[-0.045em] text-balance text-heading"
     >
       <span aria-hidden="true">
-        {STATIC_HEADING} <ParticlePhrase phrases={PHRASES} animate={!reduceMotion} />
+        {/* On big screens the fixed half keeps a line of its own, so only the phrase's line changes. */}
+        <span className="lg:whitespace-nowrap">{STATIC_HEADING}</span> <br className="hidden lg:inline" />
+        <ParticlePhrase phrases={PHRASES} animate={!reduceMotion} />
       </span>
     </h1>
   )
