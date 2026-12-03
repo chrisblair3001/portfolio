@@ -1,5 +1,6 @@
 import type { CaseStudyScreen, CaseStudyVideo as Video } from '../data/caseStudyTypes'
 import CaseStudyVideo from './CaseStudyVideo'
+import ZoomImage from './ZoomImage'
 
 // The first thing under the title: the product itself, on a dark stage, before any long text. Phones
 // are shown whole, so the part that matters (like a bottom nav) is never cropped away. On a narrow
@@ -24,7 +25,7 @@ export default function CaseStudyStage({ screens, video }: CaseStudyStageProps) 
         <div className="no-scrollbar relative overflow-x-auto">
           <div className="flex min-w-max items-start justify-center gap-4 px-6 py-10 sm:min-w-0 sm:items-center sm:gap-6 sm:px-10 sm:py-14">
             {screens?.map((screen) => (
-              <img
+              <ZoomImage
                 key={screen.src}
                 src={screen.src}
                 alt={screen.alt}

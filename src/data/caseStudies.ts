@@ -57,10 +57,6 @@ import dispatchDBefore from '../assets/dispatch-d-before.webp'
 import dispatchDBrandA from '../assets/dispatch-d-brand-a.webp'
 import dispatchDBrandB from '../assets/dispatch-d-brand-b.webp'
 import dispatchDBrandC from '../assets/dispatch-d-brand-c.webp'
-import dispatchDCoversNoise from '../assets/dispatch-d-covers-noise.webp'
-import dispatchDCoversPatterns from '../assets/dispatch-d-covers-patterns.webp'
-import dispatchDCoversPhotos from '../assets/dispatch-d-covers-photos.webp'
-import dispatchDEpisodes from '../assets/dispatch-d-episodes.webp'
 import dispatchDExtension from '../assets/dispatch-d-extension.webp'
 import dispatchDPhoneEpisodes from '../assets/dispatch-d-phone-episodes.webp'
 import dispatchDPhoneToday from '../assets/dispatch-d-phone-today.webp'
@@ -114,11 +110,11 @@ export const caseStudies: CaseStudy[] = [
     ],
     tldr: {
       problem:
-        "I wanted to know what it takes to make a real product with AI: one that's opinionated instead of a blank prompt box, and looks like a designer made it.",
+        "I wanted to see what it takes to make a real product with AI. I didn't want a blank prompt box, and I wanted it to look like a designer made it.",
       approach:
-        'I designed and built Dispatch alone, going back and forth between Claude Code and Claude Design. Two hosts turn what you save and the segments you pick into a short daily podcast.',
+        'I designed and built Dispatch on my own, going back and forth between Claude Code and Claude Design. You save articles and pick a few topics, and two hosts turn them into a short daily podcast.',
       result:
-        "It's live with beta listeners, 31 days from first commit to live, with the design system and the code kept in sync.",
+        "It's live with beta listeners. It took 31 days from the first commit to launch, and the design system and the code stay in sync.",
     },
     facts: [{ label: 'Status', value: 'Early beta' }],
     metrics: [
@@ -136,7 +132,7 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '01',
         title: 'The Product',
-        headline: 'A daily podcast made from what you read',
+        headline: 'A short podcast every weekday, made just for you',
         body: [
           "Dispatch started with a simple idea: save an article and listen to it later as a podcast. I wanted anyone to be able to use it, so there's no setup and no prompting. Two AI hosts talk through what you saved and the news you follow, every weekday.",
           "The first version only used the articles you saved, so on days you saved nothing, nothing happened. Now you pick up to three segments, like Morning Briefing or Close to Home, and Dispatch makes an episode every weekday with your saved articles first.",
@@ -158,16 +154,19 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         index: '02',
-        title: 'Why I Built It',
-        headline: 'Not an experiment, a real product',
-        body: ['I built Dispatch to answer three questions for myself.'],
+        title: 'Why?',
+        headline: 'Why I built Dispatch',
+        body: [
+          'I built Dispatch to answer three questions for myself.',
+          "Before I opened Claude Design, Claude Code built the first version from a product description. It worked, but it looks like every other dashboard.",
+        ],
         blocks: [
           {
             kind: 'cards',
             columns: 3,
             items: [
               {
-                title: 'Not just an experiment',
+                title: 'More than an experiment',
                 body: 'Built end to end with an agentic design process, and live with real listeners.',
               },
               {
@@ -180,29 +179,6 @@ export const caseStudies: CaseStudy[] = [
               },
             ],
           },
-          {
-            kind: 'screens',
-            variant: 'wide',
-            columns: 1,
-            screens: [
-              {
-                src: dispatchDEpisodes,
-                alt: 'Dispatch Episodes screen from a live account: 27 episodes since September 29, each with its own posterized cover',
-                wide: true,
-                caption: 'Episodes from a live account, each with its own posterized cover',
-              },
-            ],
-          },
-        ],
-      },
-      {
-        index: '03',
-        title: 'Before and After',
-        headline: 'What Claude built with no design',
-        body: [
-          "Before I opened Claude Design, Claude Code built this from a product description. It worked: you could save articles, get episodes and subscribe. But it's what AI gives you by default, and it looks like every other dashboard.",
-        ],
-        blocks: [
           {
             kind: 'screens',
             variant: 'wide',
@@ -226,9 +202,9 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
-        index: '04',
+        index: '03',
         title: 'Brand',
-        headline: 'I almost never took an option as-is',
+        headline: 'Picking a look for Dispatch',
         body: [
           "Claude's first four directions were on brief and well made, and none of it felt fresh. So I brought in a reference of my own, and these three came back. The posterized photo was the one with life in it, and the two shapes stuck around too.",
           "It's dark and flat, with square corners and no shadows except on menus and dialogs. Slate stands for Nora and rose for Theo, the two hosts. The wordmark is Schibsted Grotesk, and everything you read and tap is ABC Areal.",
@@ -258,23 +234,12 @@ export const caseStudies: CaseStudy[] = [
               { title: 'The palette', visual: 'palette', body: 'Quiet graphite, with slate and rose for the hosts.' },
             ],
           },
-          {
-            kind: 'screens',
-            title: 'Episode covers',
-            variant: 'wide',
-            columns: 1,
-            screens: [
-              { src: dispatchDCoversPatterns, alt: 'Threshold texture explorations: contours, rings, warped grid, moire, rays', caption: 'Patterns: three tones, hard edges. Fun, but it felt like a poster series.' },
-              { src: dispatchDCoversNoise, alt: 'Generated noise textures in slate and rose', caption: 'Generated noise: a new cover every day, but it looked like camo.' },
-              { src: dispatchDCoversPhotos, alt: 'Final episode covers: real photos of water, paper and dunes in slate and rose', caption: 'Real photos: licensed photos through the brand filter.', badge: 'Picked' },
-            ],
-          },
         ],
       },
       {
-        index: '05',
-        title: 'The Screens',
-        headline: 'A new cover every day',
+        index: '04',
+        title: 'Design details',
+        headline: 'Today, on desktop and phone',
         body: [
           "Today's cover is the lead story's photo, run through the brand filter, so the screen looks different every morning. Saving an article takes one tap, and empty or failed episodes get the same care: on a quiet day, Nora and Theo tell you what they didn't find.",
         ],
@@ -301,12 +266,12 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
-        index: '06',
-        title: 'The Process',
-        headline: 'A loop between code, design and the system',
+        index: '05',
+        title: 'Built With AI',
+        headline: 'How I built it with Claude Code and Claude Design',
         body: [
           'I built Dispatch by going back and forth between Claude Code and Claude Design. The handoff bundle carries the reasoning along with the pixels, so what Claude Code built matched the design instead of coming close.',
-          'Every handoff starts with design system updates. New patterns go into the UI kit with a one-line rule each, Claude Code builds the components into Storybook first, then the screens, and rebuilds the bundle so Claude Design is always drawing with the real thing.',
+          'Every handoff starts with design system updates. Claude Code builds the components into Storybook first, then the screens, and rebuilds the bundle so Claude Design is always drawing with the real thing.',
         ],
         blocks: [
           {
@@ -322,17 +287,6 @@ export const caseStudies: CaseStudy[] = [
                   { name: 'Sync', note: 'Components in code, synced back to design.' },
                 ],
               },
-              {
-                kind: 'items',
-                title: 'Skills used',
-                items: [
-                  { name: 'design-sync', note: 'Publishes Storybook to Claude Design.' },
-                  { name: 'voice-mastering', note: 'Fixes how Nora and Theo sound.' },
-                  { name: 'claude-api', note: 'Script writer and story discovery.' },
-                  { name: 'ux-writing', note: 'Copy pass: labels, empty states, errors.' },
-                  { name: 'design-critique', note: 'Critiques of screens while polishing.' },
-                ],
-              },
             ],
           },
           {
@@ -344,17 +298,6 @@ export const caseStudies: CaseStudy[] = [
               { src: dispatchDStorybook, alt: 'Storybook: the Dispatch Button docs with props, a playground and all six variants', wide: true, caption: 'Storybook: the same components in React, one story per state.' },
             ],
           },
-        ],
-      },
-      {
-        index: '07',
-        title: 'Tech Stack',
-        headline: 'Everything it runs on',
-        body: [
-          'This is everything Dispatch runs on, including the unglamorous parts like sign-in and email.',
-          'Voice was the biggest cost decision. ElevenLabs sounded great but cost about $0.70 an episode, or roughly $15 a month for one weekday listener by my math. In a blind listening test I slightly preferred Chatterbox, an open-source model on fal.ai. It costs about $0.09 an episode, around $2 a month.',
-        ],
-        blocks: [
           {
             kind: 'stack',
             sections: [
@@ -374,27 +317,21 @@ export const caseStudies: CaseStudy[] = [
               },
               {
                 kind: 'chips',
-                title: 'Where it runs',
-                items: [{ name: 'Vercel' }, { name: 'Render' }, { name: 'GitHub' }, { name: 'SQLite' }, { name: 'Drizzle' }],
-              },
-              {
-                kind: 'chips',
-                title: 'Accounts and email',
-                items: [{ name: 'Clerk' }, { name: 'Resend' }, { name: 'ImprovMX' }],
-              },
-              {
-                kind: 'chips',
-                title: 'The app',
-                items: [{ name: 'React 19' }, { name: 'TypeScript' }, { name: 'Vite' }, { name: 'Tailwind CSS 4' }, { name: 'Storybook' }, { name: 'Express' }, { name: 'Zod' }],
+                title: 'And the rest of the stack',
+                items: [
+                  { name: 'Vercel' }, { name: 'Render' }, { name: 'GitHub' }, { name: 'SQLite' }, { name: 'Drizzle' },
+                  { name: 'Clerk' }, { name: 'Resend' }, { name: 'ImprovMX' }, { name: 'React 19' }, { name: 'TypeScript' },
+                  { name: 'Vite' }, { name: 'Tailwind CSS 4' }, { name: 'Storybook' }, { name: 'Express' }, { name: 'Zod' },
+                ],
               },
             ],
           },
         ],
       },
       {
-        index: '08',
+        index: '06',
         title: "What's Next",
-        headline: 'From side project to habit',
+        headline: 'Where Dispatch goes from here',
         body: [
           'Dispatch is in private beta, open by invitation, and the Chrome extension is live on the Chrome Web Store. Small and early on purpose: the next steps are about whether people come back.',
         ],
@@ -420,7 +357,7 @@ export const caseStudies: CaseStudy[] = [
     shortTitle: 'Omni',
     summary:
       "I directed design for Omni, Airia's enterprise AI assistant. It's a secure place to find and understand your organization's data, do deep research, collaborate with your team and get work done.",
-    tagline: 'A full featured chat experience for the enterprise',
+    tagline: 'An AI chat that works at work',
     tags: ['Enterprise AI', 'Conversational Design', 'Design Leadership'],
     heroVideo: {
       src: omniCoreVideo,
@@ -430,11 +367,11 @@ export const caseStudies: CaseStudy[] = [
     },
     tldr: {
       problem:
-        'Omni had to be secure enough for the enterprise and as easy to use as the AI apps people use at home.',
+        'Omni had to be safe enough for the enterprise and as easy to use as the AI apps people use at home.',
       approach:
-        'I directed design and built the team. We explored fast, committed, and changed course as the AI market moved, shipping chat, deep research, workspaces, presentations and admin controls.',
+        'I led design and built the team. We explored fast, picked a direction, and changed course whenever the AI market moved.',
       result:
-        'Omni became a core part of the Airia platform and was adopted across all 500 enterprise customers. Admin controls are what got it approved inside each company.',
+        'Omni became part of the core Airia platform, and all 500 of our enterprise customers adopted it. The admin controls are what got it approved inside each company.',
     },
     facts: [{ label: 'Platform', value: 'Web and mobile' }],
     metrics: [{ label: 'Enterprise customers adopted Omni', value: '500' }],
@@ -449,7 +386,7 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '01',
         title: 'Goals',
-        headline: 'Consumer-grade on the surface. Enterprise-grade underneath.',
+        headline: 'A chat people want to use, built for work',
         body: [
           'Omni had to be secure enough for the enterprise and good enough to compete with ChatGPT and Claude. It connects to the tools a team already uses, so nobody has to change how they work. Those goals pull against each other, and the AI market kept moving under us, so we explored fast, committed, and stayed ready to change course.',
           "The clip at the top is the core loop. Someone starts from a suggestion instead of a blank box, picks the connector they need, and sends it. Omni shows its work while it thinks, then hands back a real scheduled task they can edit later. What you don't see is the admin layer: Microsoft Graph only shows as connected because their company allowed it. The job was to make all of that invisible to the person typing.",
@@ -469,7 +406,7 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '02',
         title: 'Deep Research',
-        headline: 'Show the plan before running it',
+        headline: 'Deep research shows its plan first',
         body: [
           "Nobody wants to hand off a task, wait twenty minutes and get an answer they can't check. So Deep Research shows its plan first and lets you change it, here adding a step to compare against our own pricing. Then it shows progress as it works, so a few minutes of waiting doesn't feel like a black box. Design pushed for a pause button so people can step in before the agent drifts off track. The output is a real report you can open, share and keep.",
         ],
@@ -488,7 +425,7 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '03',
         title: 'Workspaces',
-        headline: 'Chats turn into team projects',
+        headline: 'Workspaces turn chats into team projects',
         body: [
           'Chat on its own is a dead end for team work. Early testers kept losing their place jumping between a project thread and a one-off chat, so each project now has a home with threads, milestones, people, files and scheduled tasks. The key moment: a conversation turns into action items with owners, and one click makes them part of the project the whole team can see.',
         ],
@@ -507,7 +444,7 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '04',
         title: 'Presentations',
-        headline: 'From a prompt to a deck worth presenting',
+        headline: 'Generated decks that look worth presenting',
         body: [
           'Most AI decks look like a wall of bullets. We pushed for slides people would actually present: real layouts, real color, numbers pulled from their own files. Then the editing stays in place. Select a headline, ask for a change right there, and it updates without a trip back to the chat.',
         ],
@@ -526,7 +463,7 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '05',
         title: 'Incognito',
-        headline: 'Private when it needs to be',
+        headline: 'A private chat for sensitive questions',
         body: [
           'Incognito changes the whole look of the screen, so you always know which mode you are in. The color drains out, the button turns dark, and the chat tells you plainly what happens to it. It mattered for moments like this one, where someone wants help with a sensitive conversation and does not want it sitting in their history.',
         ],
@@ -544,8 +481,8 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         index: '06',
-        title: 'Mobile and Files',
-        headline: 'Same thing, phone-sized',
+        title: 'Mobile',
+        headline: 'Omni on your phone',
         body: [
           'Mobile needed to work the same way as the desktop app, not be a stripped-down version of it. Chat keeps quick actions and tool connectors close at hand instead of buried in menus. Meetings is a real calendar with its own creation flow, not a list bolted onto chat.',
           "Everything a person adds or creates in Omni should also live in one place, not scatter across a dozen chat threads. Files collects it all and filters by type.",
@@ -569,7 +506,7 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '07',
         title: 'Admin',
-        headline: 'The admin side is what drove adoption',
+        headline: 'Admins decide who gets Omni and what it can do',
         body: [
           'Lots shipped, but customers picked Omni because admins could bend it to their rules. Here an admin turns Omni on, rolls it out to two teams first, keeps people’s conversations private, picks which tools it can use, and sets the tone with a system prompt. One page, no tickets to IT.',
           'Behind it was the team. I hired and grew the designers, set up critique, and we tied our Figma library to Storybook and code.',
@@ -607,20 +544,21 @@ export const caseStudies: CaseStudy[] = [
     shortTitle: 'Smartscan',
     summary:
       'I designed a research tool for legal and education teams. You describe what you want in plain language, and it tags, extracts and summarizes across a whole file library in one pass.',
-    tagline: 'Intelligent file organization',
+    tagline: 'Find what matters in a pile of files',
     tags: ['Enterprise AI', 'File Management', 'Product Design'],
     heroVideo: {
       src: smartscanCreateVideo,
       poster: smartscanCreatePoster,
-      alt: 'Smart Scan walkthrough: starting from the templates page, creating a scan, adding files, picking a suggested criterion and reviewing the finished setup',
+      aspect: 1512 / 982,
+      alt: 'Smart Scan demo: start from the templates page, create a scan, drag in files, add criteria by picking a suggestion and typing, then watch the results come in',
     },
     tldr: {
       problem:
-        'Legal and education teams needed to find, filter and understand documents across large sets of files.',
+        'Legal and education teams needed a way to find, filter and understand documents across huge sets of files.',
       approach:
-        'I led design from sketchbook to shipped flow: a home that starts from templates, plain-language scan setup with suggested criteria, and a results table you can extend without rerunning.',
+        'I led design from the first sketches to the shipped flow: a home that starts from templates, scan setup in plain language with suggested criteria, and a results table you can add to without rerunning anything.',
       result:
-        'You describe a task in plain language and get a table with a column for each criterion, with every result one click from its source file.',
+        'You say what you want, and you get a table with a column for each thing you asked. Every result is one click from the file it came from.',
     },
     facts: [{ label: 'Platform', value: 'Web' }],
     role: {
@@ -631,7 +569,7 @@ export const caseStudies: CaseStudy[] = [
     chapters: [
       {
         index: '01',
-        title: 'Problem Framing',
+        title: 'Sketches',
         headline: 'Starting in a sketchbook',
         body: [
           "Even now, I like to start ideation in a sketchbook. I was mostly trying to work out the basic shape of the feature: where it lives in the product, how people would find it and understand what Smart Scan does, and how they'd pick up something they were already working on.",
@@ -654,8 +592,8 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         index: '02',
-        title: 'Getting Started',
-        headline: 'No blank page',
+        title: 'Home Screen',
+        headline: 'Start a Smart Scan from a template, or from scratch',
         body: [
           "The first job was the blank-page problem. Someone opening Smart Scan for the first time should understand what it can do without reading a manual. So the home screen starts with a few common templates instead of an empty prompt. Picking back up matters too, so getting back to last week's job takes a glance.",
         ],
@@ -672,8 +610,8 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         index: '03',
-        title: 'Scan Creation',
-        headline: 'Say what you want in plain language',
+        title: 'Creating a Scan',
+        headline: 'Describe the task in plain language',
         body: [
           "Setting up a scan should feel simple. You add your files, then say what you want done with them in plain language, like tag anything about a merger, or extract every force majeure clause. Smart Scan suggests criteria as you type, so you don't have to guess at the phrasing.",
         ],
@@ -693,8 +631,8 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         index: '04',
-        title: 'Reports',
-        headline: 'Results you can trace back to the file',
+        title: 'Results',
+        headline: 'Add a column any time, without rerunning the scan',
         body: [
           "Results come back in a table with one column per criterion, filled in as the scan works through your library. You can edit or add columns from the same view, so changing a criterion doesn't mean rerunning the whole scan. I didn't want any result to be a dead end, so a document explorer sits one click from the actual file, even images. You can always trace a result back to its source.",
         ],
@@ -704,8 +642,9 @@ export const caseStudies: CaseStudy[] = [
             video: {
               src: smartscanReportsVideo,
               poster: smartscanReportsPoster,
-              alt: 'Smart Scan results table: files processing, then a completed table with an Add Column panel open',
-              caption: 'Results fill in for each file, and you can add a column from the same view.',
+              aspect: 1512 / 982,
+              alt: 'Smart Scan results table: rows finish scanning, then a column is added by typing what you want into the Add Column panel',
+              caption: 'Rows finish as the scan works through the files. Then you add a column by describing what you want.',
             },
           },
           {
@@ -713,8 +652,9 @@ export const caseStudies: CaseStudy[] = [
             video: {
               src: smartscanExplorerVideo,
               poster: smartscanExplorerPoster,
-              alt: 'Opening a file from the results table in the document explorer and previewing an image',
-              caption: 'Every result is one click from its source file, even images.',
+              aspect: 1512 / 982,
+              alt: 'Clicking ClientProposal_March.docx in the results table opens that same file in the document explorer, scrolled to the sentence about the proposed merger, which is highlighted',
+              caption: 'Click a file in the results and the same file opens in the document explorer, with the passage behind the result highlighted.',
             },
           },
         ],
@@ -728,7 +668,7 @@ export const caseStudies: CaseStudy[] = [
     shortTitle: 'Greenlight IA',
     summary:
       "I untangled a sprawling parent-dashboard menu into one clear, task-based navigation shared across Greenlight's parent and child experiences.",
-    tagline: "Reimagining Greenlight's core UX",
+    tagline: "Rethinking how Greenlight's home works",
     tags: ['Fintech', 'Information Architecture', 'Navigation'],
     hero: [
       { src: glxShippedParentHome, alt: 'Parent Home screen with the five-tab bottom nav, Home selected' },
@@ -739,9 +679,9 @@ export const caseStudies: CaseStudy[] = [
     ],
     tldr: {
       problem:
-        "Greenlight's home screen had grown into one long stack of cards. Every new feature made the basics harder to find.",
+        "Greenlight's home screen had grown into one long stack of cards, and every new feature made the basics harder to find.",
       approach:
-        'I led the redesign of the information architecture. I aligned leadership on a two-year goal, explored three concepts, tested the Hub with parents, and shipped a bottom nav shared by parents and kids.',
+        'I led the redesign of the information architecture. I got leadership aligned on a two-year goal, we explored three concepts, I tested the Hub with parents, and we shipped a bottom nav that parents and kids share.',
       result:
         'Families found more of what they were already paying for. Plan upgrades went up 10%, downgrades fell 10%, and Safety Hub visits doubled.',
     },
@@ -761,10 +701,10 @@ export const caseStudies: CaseStudy[] = [
     chapters: [
       {
         index: '01',
-        title: 'The Problem',
-        headline: 'Home had outgrown itself',
+        title: 'The old home screen',
+        headline: 'The home screen was one long stack of cards',
         body: [
-          "Greenlight's home screen had grown into one long stack of cards. Every new feature made the basics harder to find.",
+          "Greenlight's home screen had grown into one long stack of cards, and every new feature made the basics harder to find.",
         ],
         blocks: [
           {
@@ -796,7 +736,7 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '02',
         title: 'Research',
-        headline: "Six kinds of parents, and most weren't power users",
+        headline: 'Families are networks, not just accounts',
         body: [
           'Power users gave the loudest feedback, but the real opportunity was the low-engagement majority. The biggest group mostly used spend, savings and chores.',
         ],
@@ -843,23 +783,12 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         index: '03',
-        title: 'Goals & Plan',
-        headline: 'What we were going for',
+        title: 'Exploration',
+        headline: 'We explored a lot of directions',
         body: [
-          'I started with a design sprint with my team: a handful of workshops and design jams to agree on the problem and come up with real solutions.',
+          'Each section of the home screen had to answer one question a parent would ask.',
         ],
         blocks: [
-          {
-            kind: 'cards',
-            items: [
-              { title: 'Look and feel refresh', icon: 'star' },
-              { title: 'Easy access', icon: 'key' },
-              { title: 'Discoverability', icon: 'search' },
-              { title: 'Platform flexibility', icon: 'wrench' },
-              { title: 'Leverage context', icon: 'users' },
-              { title: 'Deeper engagement', icon: 'zap' },
-            ],
-          },
           {
             kind: 'cards',
             title: 'How we planned on getting there',
@@ -886,16 +815,6 @@ export const caseStudies: CaseStudy[] = [
               },
             ],
           },
-        ],
-      },
-      {
-        index: '04',
-        title: 'Exploration',
-        headline: 'Lots of exploring before we narrowed it down',
-        body: [
-          'Each section of the home screen had to answer one question a parent would ask.',
-        ],
-        blocks: [
           {
             kind: 'cards',
             title: 'One question per section',
@@ -922,9 +841,9 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
-        index: '05',
+        index: '04',
         title: 'Concepts',
-        headline: 'Three directions. We went with the Hub.',
+        headline: 'Choosing between the Hub, the Assistant and Heartbeat',
         body: [
           "We showed all three to stakeholders, so leadership was choosing between real options. Some of Heartbeat's thinking carried into the Hub's recommendations.",
         ],
@@ -968,17 +887,12 @@ export const caseStudies: CaseStudy[] = [
               },
             ],
           },
-          {
-            kind: 'quote',
-            text: 'Greenlight really helps me keep track of what is happening with my family, even as our needs around money and responsibility grow and evolve.',
-            by: 'Tina, parent persona',
-          },
         ],
       },
       {
-        index: '06',
+        index: '05',
         title: 'Testing',
-        headline: 'Testing the Hub with parents',
+        headline: 'Testing it with parents',
         body: [
           'I ran user interviews and a tree test. I wanted the numbers and the reasons behind them, so we would know whether we were meeting what users expected.',
         ],
@@ -1016,34 +930,12 @@ export const caseStudies: CaseStudy[] = [
               { label: 'skipped', pct: 9 },
             ],
           },
-          {
-            kind: 'cards',
-            title: 'What we validated',
-            items: [
-              {
-                title: "Focus on user's top tasks",
-                body: 'Parents use Greenlight to make sure their kids have money when they need it, and to help them build good money habits.',
-              },
-              {
-                title: 'Surface user activity',
-                body: 'Show account activity up front, so parents can see what their kids are doing and learning.',
-              },
-              {
-                title: 'Bottom nav improves usability & discovery',
-                body: 'A consistent structure for where features live makes the app easier to navigate.',
-              },
-              {
-                title: 'Dynamic recommendations',
-                body: 'Combine the dashboard ads and make them smarter and more relevant to each user.',
-              },
-            ],
-          },
         ],
       },
       {
-        index: '07',
-        title: 'Solution & Impact',
-        headline: 'Five tabs, the same for parents and kids',
+        index: '06',
+        title: 'What shipped',
+        headline: 'A five-tab bottom nav for parents and kids',
         body: [
           'The new IA worked for the product and the business. People started finding features like Safety and Level Up that used to go unnoticed. Kids get the same five tabs, so parents can help their kids and kids grow into the parent version.',
         ],

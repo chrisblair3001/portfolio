@@ -1,6 +1,10 @@
 import { Check, Key, Link, List, Lock, MessageSquare, Search, Star, Users, Wrench, Zap, type LucideIcon } from 'lucide-react'
 import type { CaseStudyBlock, CaseStudyScreen, IconName, VisualName } from '../data/caseStudyTypes'
+import { useState } from 'react'
 import CaseStudyVideo from './CaseStudyVideo'
+import ExpandableImage from './ExpandableImage'
+import Lightbox from './Lightbox'
+import ZoomImage from './ZoomImage'
 import HScroll from './HScroll'
 import StackBlock from './StackBlock'
 
@@ -145,45 +149,60 @@ function Screens({ block }: { block: Extract<CaseStudyBlock, { kind: 'screens' }
   const { screens, scroll, height = 380, variant = 'phone' } = block
   const wide = variant === 'wide'
   const columns = block.columns ?? screens.length
+  const [open, setOpen] = useState<number | null>(null)
+
+  const lightbox = open !== null && (
+    <Lightbox images={screens} index={open} onClose={() => setOpen(null)} onNavigate={setOpen} />
+  )
 
   if (scroll) {
     return (
-      <HScroll>
-        {screens.map((screen) => (
-          <figure key={screen.src} className="flex shrink-0 flex-col items-center gap-4">
-            <img
-              src={screen.src}
-              alt={screen.alt}
-              style={{ height }}
-              className={wide ? 'w-auto rounded-md border border-hairline' : `w-auto ${PHONE_SHADOW}`}
-            />
-            <Caption screen={screen} />
-          </figure>
-        ))}
-      </HScroll>
+      <>
+        <HScroll>
+          {screens.map((screen, i) => (
+            <figure key={screen.src} className="flex shrink-0 flex-col items-center gap-4">
+              <ExpandableImage
+                src={screen.src}
+                alt={screen.alt}
+                onClick={() => setOpen(i)}
+                style={{ height }}
+                className={wide ? 'w-auto rounded-md border border-hairline' : `w-auto ${PHONE_SHADOW}`}
+              />
+              <Caption screen={screen} />
+            </figure>
+          ))}
+        </HScroll>
+        {lightbox}
+      </>
     )
   }
 
   // A fitted row: every screen shares the width evenly. On a narrow window it becomes a slider.
   return (
-    <div
-      className="no-scrollbar flex gap-6 overflow-x-auto pb-2 md:grid md:overflow-visible"
-      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-    >
-      {screens.map((screen) => (
-        <figure
-          key={screen.src}
-          className={`flex shrink-0 flex-col items-center gap-4 md:basis-auto ${wide ? 'basis-[85%]' : 'basis-[200px]'}`}
-        >
-          <img
-            src={screen.src}
-            alt={screen.alt}
-            className={wide ? 'h-auto w-full rounded-md border border-hairline' : `h-auto w-full max-w-[300px] ${PHONE_SHADOW}`}
-          />
-          <Caption screen={screen} />
-        </figure>
-      ))}
-    </div>
+    <>
+      <div
+        className="no-scrollbar flex gap-6 overflow-x-auto pb-2 md:grid md:overflow-visible"
+        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+      >
+        {screens.map((screen, i) => (
+          <figure
+            key={screen.src}
+            className={`flex shrink-0 flex-col items-center gap-4 md:basis-auto ${wide ? 'basis-[85%]' : 'basis-[200px]'}`}
+          >
+            <ExpandableImage
+              src={screen.src}
+              alt={screen.alt}
+              onClick={() => setOpen(i)}
+              className={
+                wide ? 'h-auto w-full rounded-md border border-hairline' : `h-auto w-full max-w-[300px] ${PHONE_SHADOW}`
+              }
+            />
+            <Caption screen={screen} />
+          </figure>
+        ))}
+      </div>
+      {lightbox}
+    </>
   )
 }
 
@@ -205,7 +224,7 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
         <Block title={block.title}>
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
             <div className="relative mx-auto h-[560px] w-[270px] overflow-hidden rounded-t-3xl border border-b-0 border-hairline lg:mx-0 lg:h-[720px] lg:w-[340px] [mask-image:linear-gradient(to_bottom,#000_82%,transparent)]">
-              <img src={block.image.src} alt={block.image.alt} className="w-full" />
+              <ZoomImage src={block.image.src} alt={block.image.alt} className="w-full" />
             </div>
             <ol className="flex flex-col justify-center gap-8">
               {block.points.map((point, i) => (
@@ -334,7 +353,7 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
                   {item.visual && <Visual name={item.visual} />}
                   {item.image && (
                     <div className="flex h-[130px] items-center justify-center overflow-hidden rounded-2xl border border-hairline bg-[#22201e] px-4">
-                      <img src={item.image.src} alt={item.image.alt} className="max-h-full max-w-full rounded-md" />
+                      <ZoomImage src={item.image.src} alt={item.image.alt} className="max-h-full max-w-full rounded-md" />
                     </div>
                   )}
                   <p className="font-display text-xl leading-[1.2] font-bold tracking-[-0.025em] text-heading">
@@ -362,7 +381,7 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
           <div className="grid grid-cols-1 gap-12 md:grid-cols-2">
             {block.items.map((item) => (
               <div key={item.src} className="flex items-end gap-6 sm:gap-8">
-                <img src={item.src} alt={item.alt} className={`h-auto w-[48%] ${PHONE_SHADOW}`} />
+                <ZoomImage src={item.src} alt={item.alt} className={`h-auto w-[48%] ${PHONE_SHADOW}`} />
                 <div className="flex flex-1 flex-col gap-3 pb-4">
                   <p className="font-display text-2xl font-bold tracking-[-0.03em] text-heading">{item.title}</p>
                   <p className="text-base leading-[1.6] text-muted">{item.body}</p>
