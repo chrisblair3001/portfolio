@@ -15,6 +15,10 @@ import {
 } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import CaseStudies from '../components/CaseStudies'
+import CaseStudyBlocks from '../components/CaseStudyBlocks'
+import CaseStudyHero from '../components/CaseStudyHero'
+import CaseStudyStage from '../components/CaseStudyStage'
+import CaseStudyVideo from '../components/CaseStudyVideo'
 import Divider from '../components/Divider'
 import Footer from '../components/Footer'
 import ImageGallery from '../components/ImageGallery'
@@ -40,6 +44,7 @@ const PEOPLE_ICONS: Record<string, LucideIcon> = {
   'Chief Product Officer': Crown,
   'Director of Product, End Users': Target,
   'Director of Product, Growth': TrendingUp,
+  'VP of Product': TrendingUp,
   'Senior Product Manager': ClipboardList,
   'Claude Code': Terminal,
   'Claude Design': Palette,
@@ -136,12 +141,58 @@ export default function CaseStudyDetail() {
               </div>
             )}
           </div>
-          <Divider />
+          {(study.hero || study.heroVideo) && (
+            <CaseStudyStage screens={study.hero} video={study.heroVideo} />
+          )}
+          {study.tldr ? (
+            <CaseStudyHero tldr={study.tldr} metrics={study.metrics} facts={study.facts} />
+          ) : (
+            !study.hero && !study.heroVideo && <Divider />
+          )}
         </div>
 
         {study.chapters && (
           <div className="flex flex-col gap-20 sm:gap-32">
-            {study.chapters.map((chapter) => (
+            {study.chapters.map((chapter) =>
+              chapter.blocks ? (
+                <section
+                  key={chapter.index}
+                  className="flex w-full flex-col gap-10 border-t border-hairline pt-12 sm:gap-14 sm:pt-16"
+                >
+                  <div className="flex max-w-[820px] flex-col gap-6">
+                    <p className="font-mono text-[13px] font-medium tracking-[0.06em] text-label uppercase">
+                      {chapter.index} · {chapter.title}
+                    </p>
+                    <h2 className="font-display text-[clamp(32px,5vw,60px)] leading-[1] font-bold tracking-[-0.04em] text-heading">
+                      {chapter.headline ?? chapter.title}
+                    </h2>
+                    <div className="flex flex-col gap-4 text-base leading-[1.6] text-body sm:text-lg">
+                      {chapter.body.map((paragraph, i) => (
+                        <p key={i}>{paragraph}</p>
+                      ))}
+                    </div>
+                    {chapter.stats && (
+                      <div className="flex flex-wrap gap-x-12 gap-y-6">
+                        {chapter.stats.map((stat) => (
+                          <div key={stat.group} className="flex flex-col gap-3">
+                            <p className="font-mono text-xs font-medium tracking-[0.06em] text-label uppercase">
+                              {stat.group}
+                            </p>
+                            <div className="flex flex-wrap gap-3">
+                              {stat.chips.map((chip) => (
+                                <span key={chip} className={CHIP}>
+                                  {chip}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <CaseStudyBlocks blocks={chapter.blocks} />
+                </section>
+              ) : (
               <div key={chapter.index} className="flex w-full flex-col gap-10 sm:gap-12">
                 <div className="flex w-full flex-col gap-5 lg:flex-row lg:gap-12">
                   <div className="lg:w-[300px] lg:shrink-0">
@@ -181,7 +232,7 @@ export default function CaseStudyDetail() {
                     {chapter.validations && (
                       <div className="flex flex-col gap-8">
                         <p className="font-display text-lg font-bold tracking-[-0.02em] text-heading">
-                          Key Validations
+                          {chapter.pointsTitle ?? 'Key Validations'}
                         </p>
                         <div className="grid grid-cols-1 gap-x-12 gap-y-8 sm:grid-cols-2">
                           {chapter.validations.map((v) => (
@@ -195,8 +246,25 @@ export default function CaseStudyDetail() {
                         </div>
                       </div>
                     )}
+
+                    {chapter.quote && (
+                      <figure className="flex flex-col gap-4 border-l-2 border-accent pl-6">
+                        <blockquote className="font-display text-xl leading-[1.35] font-medium tracking-[-0.01em] text-heading sm:text-2xl">
+                          “{chapter.quote.text}”
+                        </blockquote>
+                        <figcaption className="text-sm text-muted">{chapter.quote.by}</figcaption>
+                      </figure>
+                    )}
                   </div>
                 </div>
+
+                {chapter.videos && (
+                  <div className="grid grid-cols-1 gap-8 lg:pl-[348px]">
+                    {chapter.videos.map((video) => (
+                      <CaseStudyVideo key={video.src} video={video} />
+                    ))}
+                  </div>
+                )}
 
                 {chapter.gallery && (
                   // Start the first image under the paragraph, not at the left edge. The offset is
@@ -205,12 +273,13 @@ export default function CaseStudyDetail() {
                   <ImageGallery images={chapter.gallery} inset="lg:pl-[348px]" />
                 )}
               </div>
-            ))}
+              ),
+            )}
           </div>
         )}
       </div>
 
-      {study.metrics && (
+      {study.metrics && !study.tldr && (
         <div className="w-full border-y border-hairline py-16 sm:py-20">
           <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-6 sm:px-10 lg:px-20">
             <p className="font-mono text-[13px] font-medium tracking-[0.06em] text-label uppercase">

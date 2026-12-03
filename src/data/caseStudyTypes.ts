@@ -28,14 +28,106 @@ export type StackSection = {
   items: StackItem[]
 }
 
+// A screen with a short caption under it. Phone screenshots are cropped to the device and have
+// transparent corners, so they sit directly on the page.
+export type CaseStudyScreen = CaseStudyImage & {
+  caption?: string
+  badge?: string
+  // A landscape screenshot (a desktop screen) rather than a phone.
+  wide?: boolean
+}
+
+// A short silent demo clip. `poster` is the frame shown before it plays.
+export type CaseStudyVideo = {
+  src: string
+  poster?: string
+  alt: string
+  caption?: string
+  // Width over height. Defaults to the SmartScan clips (1512 by 980).
+  aspect?: number
+}
+
+// Small abstract UI sketches that sit above a card, to hint at what it describes.
+export type VisualName = 'tasks' | 'activity' | 'recs' | 'nav' | 'shapes' | 'palette'
+
+export type IconName = 'star' | 'key' | 'search' | 'wrench' | 'users' | 'zap' | 'list' | 'chat' | 'link' | 'lock'
+
+// The deck-style building blocks of a chapter. Text is real HTML, and screens are cropped
+// screenshots, so nothing on the page is a picture of a slide.
+export type CaseStudyBlock =
+  // A big sentence on its own, like a title slide.
+  | { kind: 'statement'; eyebrow?: string; text: string; note?: string }
+  // The old state next to what was wrong with it. The tall image is cropped and fades out.
+  | { kind: 'before'; title?: string; image: CaseStudyImage; points: { title: string; body: string }[] }
+  // Horizontal bars for comparing sizes; the first row is highlighted.
+  | { kind: 'bars'; title?: string; rows: { label: string; value: number; display: string }[]; note?: string }
+  // Rings for a network: first layer in the middle. `quote` sits beside them.
+  | {
+      kind: 'network'
+      title?: string
+      layers: { label: string; who: string }[]
+      // Avatars placed on the rings. x and y are the avatar's centre, as a percentage of the rings.
+      people?: { src: string; name: string; x: number; y: number }[]
+      quote?: { text: string; by: string }
+      note?: string
+    }
+  // Cards in a grid. With `icon`s they are tiles; without, they are hairline-topped notes.
+  | {
+      kind: 'cards'
+      title?: string
+      columns?: 2 | 3
+      items: { title: string; body?: string; icon?: IconName; visual?: VisualName; image?: CaseStudyImage }[]
+    }
+  // A row of screens. `scroll` makes it a horizontal slider with soft edges instead of a fitted row.
+  | {
+      kind: 'screens'
+      title?: string
+      screens: CaseStudyScreen[]
+      scroll?: boolean
+      height?: number
+      // Landscape screenshots fill their column instead of being sized like phones.
+      variant?: 'phone' | 'wide'
+      columns?: number
+    }
+  // Screens each with a title and a note beside them.
+  | { kind: 'features'; title?: string; items: (CaseStudyScreen & { title: string; body: string })[] }
+  // Where we expected people to look versus where they did.
+  | {
+      kind: 'paths'
+      title: string
+      rows: { label: string; steps: string[]; highlight?: boolean }[]
+      takeaway: string
+    }
+  // Big numbers, with an optional stacked bar under them.
+  | {
+      kind: 'metrics'
+      title?: string
+      items: { value: string; label: string }[]
+      split?: { label: string; pct: number }[]
+    }
+  | { kind: 'video'; title?: string; video: CaseStudyVideo }
+  // The "how it was built" blocks: a numbered flow, a tool list or chips.
+  | { kind: 'stack'; sections: StackSection[] }
+  | { kind: 'quote'; text: string; by: string }
+
 export type CaseStudyChapter = {
   index: string
   title: string
+  // Deck-style chapters show `title` as a small label and this as the big statement above the body.
+  headline?: string
   body: string[]
   stats?: { group: string; chips: string[] }[]
+  // A short list of titled points. `pointsTitle` is its heading and defaults to "Key Validations".
   validations?: { title: string; body: string }[]
+  pointsTitle?: string
+  // A customer or user quote that backs up the chapter.
+  quote?: { text: string; by: string }
   stack?: StackSection[]
   gallery?: CaseStudyImage[]
+  // Demo clips shown above the gallery in a classic chapter.
+  videos?: CaseStudyVideo[]
+  // When set, the chapter renders as a deck-style section and these replace `gallery`.
+  blocks?: CaseStudyBlock[]
 }
 
 export type CaseStudyRole = {
@@ -46,16 +138,28 @@ export type CaseStudyRole = {
   reports?: string[]
 }
 
+// The three-line version of a case study, shown in the hero before the long read.
+export type CaseStudyTldr = { problem: string; approach: string; result: string }
+
 export type CaseStudy = {
   slug: string
   title: string
   shortTitle?: string
   summary: string
   tagline?: string
+  // Shown in the hero beside the impact numbers. When it is set, `metrics` move up into the hero
+  // instead of sitting in a "Results" band at the bottom of the page.
+  tldr?: CaseStudyTldr
+  // Small facts under the title, like the platform.
+  facts?: { label: string; value: string }[]
   cover?: CaseStudyCover
   tags?: string[]
   role?: CaseStudyRole
   team?: string[]
+  // The screens shown on the stage at the top of the page, before any long text.
+  hero?: CaseStudyScreen[]
+  // Or a demo clip on the same stage.
+  heroVideo?: CaseStudyVideo
   chapters?: CaseStudyChapter[]
   metrics?: { label: string; value: string }[]
 }
