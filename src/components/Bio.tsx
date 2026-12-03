@@ -121,8 +121,9 @@ export default function Bio() {
         </figcaption>
       </figure>
 
-      <div className="flex flex-wrap items-center gap-x-20 gap-y-12 border-t border-hairline pt-12">
-        <div className="flex min-w-0 flex-[1_1_min(420px,100%)] flex-col gap-6">
+      {/* Side by side on wide screens. Stacked, the photos come first, between the quotes and the bio. */}
+      <div className="flex flex-col gap-12 border-t border-hairline pt-12 xl:flex-row xl:items-center xl:gap-20">
+        <div className="flex min-w-0 flex-col gap-6 xl:flex-1">
           <div className="flex flex-col gap-1">
             <p className="text-[18px] font-bold text-heading">Chris Blair</p>
             <p className={`${MONO} text-label`}>Design leader · Atlanta</p>
@@ -147,7 +148,7 @@ export default function Bio() {
         </div>
 
         {/* On phones the collage is drawn at 60% and shifted to centre the open fan. */}
-        <div className="relative flex h-[250px] min-w-0 flex-[1_1_min(420px,100%)] justify-center sm:h-[360px]">
+        <div className="relative flex h-[250px] min-w-0 justify-center max-xl:order-first sm:h-[360px] xl:flex-1">
           <div
             className="absolute top-1/2 left-1/2 h-[360px] w-[440px] shrink-0 -translate-1/2 max-sm:translate-x-[calc(-50%+16px)] max-sm:scale-[0.6]"
             onPointerEnter={(e) => !reduceMotion && e.pointerType === 'mouse' && setHovered(true)}
