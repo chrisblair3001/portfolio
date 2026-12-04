@@ -1,18 +1,3 @@
-import {
-  ClipboardList,
-  Compass,
-  Cpu,
-  Crown,
-  Layers,
-  Palette,
-  PenTool,
-  PencilRuler,
-  Target,
-  Terminal,
-  TrendingUp,
-  UserRound,
-  type LucideIcon,
-} from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import CaseStudies from '../components/CaseStudies'
 import CaseStudyBlocks from '../components/CaseStudyBlocks'
@@ -26,35 +11,9 @@ import StackBlock from '../components/StackBlock'
 import StickyHeader from '../components/StickyHeader'
 import { caseStudies } from '../data/caseStudies'
 
-const LABEL = 'text-[13.6px] font-semibold tracking-[0.02em] text-label uppercase'
+const CREDIT_LABEL = 'font-mono text-[11.5px] font-medium tracking-[0.08em] text-label uppercase'
 const CHIP =
   'rounded-full border border-border px-4 py-1.5 text-sm font-medium whitespace-nowrap text-body'
-
-// Small icons beside the role and team entries, so each row reads at a glance. Every title gets
-// its own icon for what the person does, so no two rows on a page look alike. A title that isn't
-// listed here falls back to a plain person: add it to get a proper icon.
-const PEOPLE_ICONS: Record<string, LucideIcon> = {
-  'Designer & Builder': PencilRuler,
-  'Design Director': Compass,
-  'Director, Product Design': Compass,
-  'Lead Designer': PenTool,
-  'Lead Product Designer': PenTool,
-  'Senior Designer': Layers,
-  CTO: Cpu,
-  'Chief Product Officer': Crown,
-  'Director of Product, End Users': Target,
-  'Director of Product, Growth': TrendingUp,
-  'VP of Product': TrendingUp,
-  'Senior Product Manager': ClipboardList,
-  'Claude Code': Terminal,
-  'Claude Design': Palette,
-}
-
-const iconFor = (title: string): LucideIcon => PEOPLE_ICONS[title] ?? UserRound
-
-function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
-  return <Icon aria-hidden className="size-5 shrink-0 text-label" strokeWidth={1.75} />
-}
 
 export default function CaseStudyDetail() {
   const { slug } = useParams()
@@ -75,7 +34,13 @@ export default function CaseStudyDetail() {
   }
 
   const others = caseStudies.filter((s) => s.slug !== study.slug)
-  const hasRoleOrTeam = study.role || (study.team && study.team.length > 0)
+  // One ruled line of credits under the summary: your role, then everyone you worked with
+  // (the people you led first).
+  const people = [...(study.role?.reports ?? []), ...(study.team ?? [])]
+  const credits: [string, string][] = [
+    ...(study.role ? [['Role', study.role.title] as [string, string]] : []),
+    ...(people.length > 0 ? [['Team', people.join(', ')] as [string, string]] : []),
+  ]
 
   return (
     <div className="min-h-screen w-full bg-bg">
@@ -83,62 +48,23 @@ export default function CaseStudyDetail() {
 
       <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-6 pt-36 pb-28 sm:gap-20 sm:px-10 sm:pt-40 sm:pb-[156px] lg:px-20 lg:pt-48">
         <div className="flex flex-col gap-10">
-          <div className="flex w-full flex-col items-start gap-10 lg:flex-row lg:justify-between lg:gap-20">
-            <div className="flex max-w-full flex-col gap-8 lg:max-w-[640px]">
-              <p className={LABEL}>Case Study</p>
-              <h1 className="font-display text-[clamp(40px,6vw,64px)] leading-[0.95] font-bold tracking-[-0.045em] text-heading">
-                {study.title}
-              </h1>
-              <p className="text-base leading-[1.6] text-body sm:text-lg">{study.summary}</p>
-              {study.tags && (
-                <div className="flex flex-wrap gap-2">
-                  {study.tags.map((tag) => (
-                    <span key={tag} className={CHIP}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {hasRoleOrTeam && (
-              <div className="flex w-full shrink-0 flex-col gap-8 sm:flex-row sm:gap-12 lg:w-auto lg:flex-col lg:gap-8">
-                {study.role && (
-                  <div className="flex w-full flex-col gap-5 sm:w-[362px]">
-                    <p className={LABEL}>Role</p>
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-4">
-                        <RowIcon icon={iconFor(study.role.title)} />
-                        <p className="text-sm font-medium text-heading">{study.role.title}</p>
-                      </div>
-                      <p className="pl-9 text-sm leading-[1.6] text-muted">{study.role.scope}</p>
-                    </div>
-                    {study.role.reports && study.role.reports.length > 0 && (
-                      <div className="flex flex-col gap-4">
-                        {study.role.reports.map((report) => (
-                          <div key={report} className="flex items-center gap-4">
-                            <RowIcon icon={iconFor(report)} />
-                            <p className="text-sm font-medium text-heading">{report}</p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-                {study.team && study.team.length > 0 && (
-                  <div className="flex w-full flex-col gap-5 sm:w-[324px]">
-                    <p className={LABEL}>Team</p>
-                    <div className="flex flex-col gap-4">
-                      {study.team.map((member) => (
-                        <div key={member} className="flex items-center gap-4">
-                          <RowIcon icon={iconFor(member)} />
-                          <p className="text-sm font-medium text-heading">{member}</p>
-                        </div>
-                      ))}
+          <div className="flex w-full flex-col gap-6 sm:gap-8">
+            <h1 className="font-display text-[clamp(56px,9vw,96px)] leading-[0.92] font-bold tracking-[-0.05em] text-heading">
+              {study.title}
+            </h1>
+            <p className="max-w-[720px] text-base leading-[1.6] text-body sm:text-lg">{study.summary}</p>
+            {credits.length > 0 && (
+              <dl className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3 max-sm:flex-col max-sm:items-start border-y border-hairline py-4 sm:mt-4">
+                {credits.map(([label, value], i) => (
+                  <div key={label} className="flex items-center gap-5">
+                    {i > 0 && <span aria-hidden className="size-[3px] max-sm:hidden rounded-full bg-[#4a4643]" />}
+                    <div className="flex items-baseline gap-2.5">
+                      <dt className={CREDIT_LABEL}>{label}</dt>
+                      <dd className="text-sm font-medium text-heading">{value}</dd>
                     </div>
                   </div>
-                )}
-              </div>
+                ))}
+              </dl>
             )}
           </div>
           {(study.hero || study.heroVideo) && (
