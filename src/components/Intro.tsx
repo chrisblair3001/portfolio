@@ -1,5 +1,5 @@
 import { useReducedMotion } from 'framer-motion'
-import ParticleText, { type Piece } from './ParticleText'
+import ParticleText, { DRIFT_GRADIENT, type Piece } from './ParticleText'
 
 // The fixed first half of the headline is plain text; only the phrase after it rotates.
 const STATIC_HEADING = 'Design leadership for'
@@ -10,8 +10,9 @@ const PHRASES = ['the age of AI', 'shipping products', 'human beings', 'hard pro
 // fixed half instead, so there it is hidden here.
 const ITEMS: Piece[][] = PHRASES.map((text) => [{ text: 'for ', className: 'text-heading sm:hidden', fixed: true }, { text }])
 
-const GRADIENT =
-  'bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g2)_35%,var(--color-g3)_60%)] bg-clip-text text-transparent [-webkit-background-clip:text]'
+// A gentler change than the quotes: the dust breaks away softly, floats a little longer, and eases
+// into the next phrase without snapping, then fades back to solid text slowly.
+const MOTION = { burst: 4, fade: 320, scatter: 520, pull: 0.045, damping: 0.72, noise: 0.45, stagger: 1, solid: 1100 }
 
 export default function Intro() {
   const reduceMotion = useReducedMotion()
@@ -33,7 +34,8 @@ export default function Intro() {
         <ParticleText
           items={ITEMS}
           animate={!reduceMotion}
-          className={GRADIENT}
+          settings={MOTION}
+          className={DRIFT_GRADIENT}
           wrapClassName="max-sm:grid"
           justify="justify-self-center max-sm:justify-self-start"
         />

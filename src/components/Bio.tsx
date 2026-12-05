@@ -53,8 +53,11 @@ export default function Bio() {
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const narrow = useNarrow()
-  // Phones have no hover, and a closed stack hides most of the photos, so there the fan stays open.
-  const fanned = hovered || narrow
+  const collage = useRef<HTMLDivElement>(null)
+  const seen = useSeen(collage)
+  // Phones have no hover, and a closed stack hides most of the photos, so there the stack fans out
+  // by itself the first time it scrolls into view, and stays open (at once with reduced motion).
+  const fanned = hovered || (narrow && (seen || !!reduceMotion))
   const [pointer, setPointer] = useState({ x: 0, y: 0 })
   const frame = useRef(0)
 
@@ -151,6 +154,7 @@ export default function Bio() {
         {/* On phones the collage is drawn at 60% and shifted to centre the open fan. */}
         <div className="relative flex h-[250px] min-w-0 justify-center max-xl:order-first sm:h-[360px] xl:flex-1">
           <div
+            ref={collage}
             className="absolute top-1/2 left-1/2 h-[360px] w-[440px] shrink-0 -translate-1/2 max-sm:translate-x-[calc(-50%+16px)] max-sm:scale-[0.6]"
             onPointerEnter={(e) => !reduceMotion && e.pointerType === 'mouse' && setHovered(true)}
             onPointerLeave={() => setHovered(false)}
@@ -168,7 +172,10 @@ export default function Bio() {
                   style={{
                     objectPosition: p.position,
                     transform: `translate(${x + dx}px, ${y + dy}px) rotate(${r}deg)`,
-                    transition: `transform 0.6s ${EASE}`,
+                    // The scroll-in fan on phones is slower and deals the prints out one after another.
+                    transition: narrow
+                      ? `transform 1.1s ${EASE} ${fanned ? n * 90 : 0}ms`
+                      : `transform 0.6s ${EASE}`,
                   }}
                 />
               )
@@ -178,6 +185,24 @@ export default function Bio() {
       </div>
     </section>
   )
+}
+
+// Whether an element has been well into view (half of it on screen) at least once.
+function useSeen(ref: React.RefObject<HTMLElement | null>) {
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || seen) return
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setSeen(true)
+      },
+      { threshold: 0.5 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [ref, seen])
+  return seen
 }
 
 // Whether the screen is phone-sized (below Tailwind's sm breakpoint).
