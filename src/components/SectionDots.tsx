@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 
-// Each section has its own color: lime for the intro, teal for case studies, blue for About.
+// Each section has its own color: mint for the intro, aqua for case studies, blue for About.
 const SECTIONS = [
   { id: 'intro', label: 'Intro', color: 'var(--color-accent)' },
-  { id: 'work', label: 'Case studies', color: 'var(--color-g2)' },
+  { id: 'work', label: 'Case studies', color: 'var(--color-dot-2)' },
   { id: 'bio', label: 'About', color: 'var(--color-dot-3)' },
 ]
 

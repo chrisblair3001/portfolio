@@ -47,7 +47,7 @@ export default function CaseStudyHero({ tldr, metrics, facts }: CaseStudyHeroPro
             {metrics.map((metric) => (
               <div key={metric.label} className="flex flex-col gap-2 px-6 pt-2 pb-8 sm:px-10 md:px-6 md:first:pl-10">
                 <dt className="order-2 text-sm text-muted">{metric.label}</dt>
-                <dd className="order-1 bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g2)_100%)] bg-clip-text font-display text-[44px] leading-[1.05] font-bold tracking-[-0.045em] text-transparent sm:text-5xl">
+                <dd className="order-1 bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g2)_58%,var(--color-g3)_100%)] bg-clip-text font-display text-[44px] leading-[1.05] font-bold tracking-[-0.045em] text-transparent sm:text-5xl">
                   {metric.value}
                 </dd>
               </div>

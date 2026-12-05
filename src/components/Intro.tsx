@@ -11,7 +11,7 @@ const PHRASES = ['the age of AI', 'shipping products', 'human beings', 'hard pro
 const ITEMS: Piece[][] = PHRASES.map((text) => [{ text: 'for ', className: 'text-heading sm:hidden', fixed: true }, { text }])
 
 const GRADIENT =
-  'bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g2)_60%)] bg-clip-text text-transparent [-webkit-background-clip:text]'
+  'bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g2)_35%,var(--color-g3)_60%)] bg-clip-text text-transparent [-webkit-background-clip:text]'
 
 export default function Intro() {
   const reduceMotion = useReducedMotion()

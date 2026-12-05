@@ -6,7 +6,7 @@
 @import "@fontsource/jetbrains-mono/500.css";
 @import "tailwindcss";
 
-/* "Night" palette. The lime accent is for dark backgrounds only: it fails contrast on light ones, so
+/* "Night" palette. The mint accent is for dark backgrounds only: it fails contrast on light ones, so
    the print block below swaps in a darker accent along with the rest of the light palette. */
 @theme {
   --font-display: "Bricolage Grotesque Variable", sans-serif;
@@ -21,13 +21,15 @@
   --color-label: #8c8680;
   --color-border: #6a6560;
   --color-hairline: #2b2928;
-  --color-accent: #c6f432;
+  --color-accent: #8ee4bc;
   /* Raised panels: cards, tables, video frames. A step up from the page so they don't feel stark. */
   --color-surface: #1c1b19;
 
-  /* Headline gradient stops (lime to teal) and the third section dot (About). */
-  --color-g1: #c6f432;
-  --color-g2: #35e0c4;
+  /* Headline gradient stops (near-white to mint to lavender) and the section dots for Case studies and About. */
+  --color-g1: #f1fcf7;
+  --color-g2: #8ee4bc;
+  --color-g3: #c6abf2;
+  --color-dot-2: #6fd3e0;
   --color-dot-3: #8ab4ff;
 }
 
@@ -148,7 +150,7 @@ body {
  * Resume page — print / "Save as PDF" layout.
  *
  * Paper is white, so print swaps the whole palette to a light one (every color utility reads these
- * tokens), including a darker accent in place of the lime.
+ * tokens), including a darker accent in place of the mint.
  *
  * On screen the resume renders at the site's normal reading scale with the
  * label/content rows stacking on mobile. This block collapses it to a tight,
@@ -171,7 +173,7 @@ body {
     --color-label: #6e6663;
     --color-border: #828282;
     --color-hairline: #d9d5d1;
-    --color-accent: #4f6b00;
+    --color-accent: #1f6b52;
     --color-surface: #f4f2ef;
   }
 
