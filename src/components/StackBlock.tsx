@@ -1,4 +1,5 @@
 import type { StackSection } from '../data/caseStudyTypes'
+import MonoTags from './MonoTags'
 
 // A compact "how it was built" block. `steps` is a numbered flow in hairline-divided cells, each
 // with the tools behind it as small pills. `items` is a dense list of tools with a one-line note.
@@ -16,19 +17,11 @@ function Steps({ section }: { section: StackSection }) {
       <p className={HEADING}>{section.title}</p>
       <ol className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-hairline bg-hairline @lg:grid-cols-4">
         {section.items.map((step, i) => (
-          <li key={step.name} className="flex flex-col gap-1 bg-bg p-3.5">
+          <li key={step.name} className="flex flex-col gap-1 bg-surface p-3.5">
             <span className="font-mono text-[11px] font-medium text-accent">{String(i + 1).padStart(2, '0')}</span>
             <span className="text-sm font-semibold text-heading">{step.name}</span>
             {step.note && <span className="text-[13px] leading-[1.45] text-muted">{step.note}</span>}
-            {step.tools && (
-              <span className="mt-1.5 flex flex-wrap gap-1.5">
-                {step.tools.map((tool) => (
-                  <span key={tool} className="rounded-full border border-border px-2.5 py-0.5 text-xs text-body">
-                    {tool}
-                  </span>
-                ))}
-              </span>
-            )}
+            {step.tools && <MonoTags items={step.tools} size="sm" className="mt-1.5" />}
           </li>
         ))}
       </ol>
@@ -55,17 +48,8 @@ function Items({ section }: { section: StackSection }) {
 function Chips({ section }: { section: StackSection }) {
   return (
     <div className="grid gap-2.5 border-t border-hairline pt-4 @md:grid-cols-[150px_1fr] @md:gap-4">
-      <p className={`${HEADING} @md:pt-2`}>{section.title}</p>
-      <div className="flex flex-wrap gap-2">
-        {section.items.map((item) => (
-          <span
-            key={item.name}
-            className="rounded-full border border-border px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-body"
-          >
-            {item.name}
-          </span>
-        ))}
-      </div>
+      <p className={`${HEADING} @md:pt-px`}>{section.title}</p>
+      <MonoTags items={section.items.map((item) => item.name)} />
     </div>
   )
 }

@@ -22,6 +22,8 @@
   --color-border: #6a6560;
   --color-hairline: #2b2928;
   --color-accent: #c6f432;
+  /* Raised panels: cards, tables, video frames. A step up from the page so they don't feel stark. */
+  --color-surface: #1c1b19;
 
   /* Headline gradient stops (lime to teal) and the third section dot (About). */
   --color-g1: #c6f432;
@@ -170,6 +172,7 @@ body {
     --color-border: #828282;
     --color-hairline: #d9d5d1;
     --color-accent: #4f6b00;
+    --color-surface: #f4f2ef;
   }
 
   /* The page itself is dark-scheme on screen; paper is always white. */

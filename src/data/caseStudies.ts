@@ -1,4 +1,4 @@
-import omniCover from '../assets/covers/omni-presentations-inline-edit-alt.webp'
+import omniCover from '../assets/covers/omni-workspaces-followups.webp'
 import omniFilesHome from '../assets/omni-files-home.webp'
 import omniFilesImageGen from '../assets/omni-files-image-gen.webp'
 import omniMobileChat from '../assets/omni-mobile-chat.webp'
@@ -13,14 +13,14 @@ import smartscanGettingStarted from '../assets/smartscan-getting-started.webp'
 import smartscanScanEmpty from '../assets/smartscan-scan-empty.webp'
 import smartscanScanPrompts from '../assets/smartscan-scan-prompts.webp'
 import smartscanScanCompleted from '../assets/smartscan-scan-completed.webp'
-import smartscanCover from '../assets/covers/smartscan-reports-columns.webp'
+import smartscanCover from '../assets/covers/smartscan-add-column.webp'
 import smartscanCreateVideo from '../assets/videos/smartscan-create.mp4'
 import smartscanCreatePoster from '../assets/videos/smartscan-create-poster.webp'
 import smartscanReportsVideo from '../assets/videos/smartscan-reports.mp4'
 import smartscanReportsPoster from '../assets/videos/smartscan-reports-poster.webp'
 import smartscanExplorerVideo from '../assets/videos/smartscan-explorer.mp4'
 import smartscanExplorerPoster from '../assets/videos/smartscan-explorer-poster.webp'
-import glxCover from '../assets/covers/glx-concept-hub.webp'
+import glxCover from '../assets/covers/glx-hub-home.webp'
 import glxOldHome from '../assets/glx-old-home.webp'
 import glxExplore1 from '../assets/glx-explore-1.webp'
 import glxExplore2 from '../assets/glx-explore-2.webp'
@@ -42,6 +42,8 @@ import glxAvSoccer from '../assets/glx-av-soccer.webp'
 import glxCHub from '../assets/glx-c-hub.webp'
 import glxCAssistant from '../assets/glx-c-assistant.webp'
 import glxCHeartbeat from '../assets/glx-c-heartbeat.webp'
+import glxAssistantCards from '../assets/glx-assistant-cards.webp'
+import glxHeartbeatCards from '../assets/glx-heartbeat-cards.webp'
 import glxShippedParentHome from '../assets/glx-shipped-parent-home.webp'
 import glxShippedParentAccounts from '../assets/glx-shipped-parent-accounts.webp'
 import glxShippedParentChores from '../assets/glx-shipped-parent-chores.webp'
@@ -52,7 +54,7 @@ import glxShippedKidAccounts from '../assets/glx-shipped-kid-accounts.webp'
 import glxShippedKidChores from '../assets/glx-shipped-kid-chores.webp'
 import glxShippedKidSafety from '../assets/glx-shipped-kid-safety.webp'
 import glxShippedKidLevelup from '../assets/glx-shipped-kid-levelup.webp'
-import dispatchCover from '../assets/covers/dispatch-pick-segments.webp'
+import dispatchCover from '../assets/covers/dispatch-today.webp'
 import dispatchDBefore from '../assets/dispatch-d-before.webp'
 import dispatchDBrandA from '../assets/dispatch-d-brand-a.webp'
 import dispatchDBrandB from '../assets/dispatch-d-brand-b.webp'
@@ -96,7 +98,7 @@ export type {
 export const caseStudies: CaseStudy[] = [
   {
     slug: 'dispatch-ai-daily-podcast',
-    cover: { src: dispatchCover, alt: 'Dispatch onboarding: choosing up to three daily segments', position: 'center top' },
+    cover: { src: dispatchCover, alt: "Dispatch Today: the big wordmark over the day's cover, with the episode player below" },
     title: 'Dispatch',
     shortTitle: 'Dispatch',
     summary:
@@ -239,21 +241,11 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '04',
         title: 'Design details',
-        headline: 'Today, on desktop and phone',
+        headline: 'Built for the walk to work',
         body: [
           "Today's cover is the lead story's photo, run through the brand filter, so the screen looks different every morning. Saving an article takes one tap, and empty or failed episodes get the same care: on a quiet day, Nora and Theo tell you what they didn't find.",
         ],
         blocks: [
-          {
-            kind: 'cards',
-            columns: 2,
-            items: [
-              { title: 'A new cover every day', body: "The lead story's photo, in brand tones." },
-              { title: 'Tomorrow is a tab', body: 'Saving for tomorrow is one tap away.' },
-              { title: 'Chapters, not a scrubber', body: 'The progress bar is split by article.' },
-              { title: 'Quiet controls', body: '−15s and speed sit under the bar.' },
-            ],
-          },
           {
             kind: 'screens',
             title: 'On mobile',
@@ -262,6 +254,17 @@ export const caseStudies: CaseStudy[] = [
               { src: dispatchDPhoneEpisodes, alt: 'Phone: Episodes with a mini-player docked at the bottom', caption: 'Mini-player: leave Today mid-episode and it docks at the bottom' },
             ],
             columns: 2,
+          },
+          {
+            kind: 'cards',
+            columns: 2,
+            list: true,
+            items: [
+              { title: 'A new cover every day', icon: 'image', body: "The lead story's photo, in brand tones." },
+              { title: 'Save it for tomorrow', icon: 'bookmark', body: 'One tap, from any screen.' },
+              { title: 'Jump to any story', icon: 'skip', body: 'The progress bar is split by article.' },
+              { title: 'Quiet controls', icon: 'sliders', body: '−15s and speed sit under the bar.' },
+            ],
           },
         ],
       },
@@ -293,6 +296,7 @@ export const caseStudies: CaseStudy[] = [
             kind: 'screens',
             variant: 'wide',
             columns: 2,
+            aspect: '1120 / 682',
             screens: [
               { src: dispatchDUiKit, alt: 'Dispatch UI kit in Claude Design: soft swells art, loader, dropdown menu, city combobox, article row and button rules', wide: true, caption: 'Claude Design: UI kit. Every handoff adds its new patterns here.' },
               { src: dispatchDStorybook, alt: 'Storybook: the Dispatch Button docs with props, a playground and all six variants', wide: true, caption: 'Storybook: the same components in React, one story per state.' },
@@ -339,11 +343,12 @@ export const caseStudies: CaseStudy[] = [
           {
             kind: 'cards',
             columns: 2,
+            list: true,
             items: [
-              { title: 'Open the beta', body: 'More listeners, beyond the invite list. The real test: do people hit play on day two?' },
-              { title: 'Spotify support', body: 'Listen where most people already do. The private feed works in Apple Podcasts and Overcast today.' },
-              { title: 'Safari extension', body: 'One-click saving beyond Chrome. Same popup, same Undo, on Mac and iPhone.' },
-              { title: 'More ways to make a show', body: 'Explore expanding podcast creation, led by what beta listeners ask for.' },
+              { title: 'Open the beta', icon: 'users', body: 'More listeners, beyond the invite list. The real test: do people hit play on day two?' },
+              { title: 'Spotify support', icon: 'headphones', body: 'Listen where most people already do. The private feed works in Apple Podcasts and Overcast today.' },
+              { title: 'Safari extension', icon: 'globe', body: 'One-click saving beyond Chrome. Same popup, same Undo, on Mac and iPhone.' },
+              { title: 'More ways to make a show', icon: 'mic', body: 'Explore expanding podcast creation, led by what beta listeners ask for.' },
             ],
           },
         ],
@@ -352,7 +357,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'omni-enterprise-chat-experience',
-    cover: { src: omniCover, alt: 'Omni: a generated slide open in the presentation editor' },
+    cover: { src: omniCover, alt: 'Omni: a chat turns meeting notes into a list of follow-ups, each with an owner and a due date' },
     title: 'Omni',
     shortTitle: 'Omni',
     summary:
@@ -481,11 +486,29 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         index: '06',
+        title: 'Files',
+        headline: 'One place for everything you make',
+        body: [
+          'Everything a person adds or creates in Omni should also live in one place, not scatter across a dozen chat threads. Files collects it all and filters by type.',
+        ],
+        blocks: [
+          {
+            kind: 'screens',
+            variant: 'wide',
+            columns: 2,
+            screens: [
+              { src: omniFilesHome, alt: 'The Files hub empty state with a promo for AI image generation and file-type filters' },
+              { src: omniFilesImageGen, alt: 'Recent AI-generated images alongside a team’s uploaded files' },
+            ],
+          },
+        ],
+      },
+      {
+        index: '07',
         title: 'Mobile',
         headline: 'Omni on your phone',
         body: [
           'Mobile needed to work the same way as the desktop app, not be a stripped-down version of it. Chat keeps quick actions and tool connectors close at hand instead of buried in menus. Meetings is a real calendar with its own creation flow, not a list bolted onto chat.',
-          "Everything a person adds or creates in Omni should also live in one place, not scatter across a dozen chat threads. Files collects it all and filters by type.",
         ],
         blocks: [
           {
@@ -497,14 +520,12 @@ export const caseStudies: CaseStudy[] = [
               { src: omniMobileChat, alt: 'Mobile chat home with quick actions and a connect-to-chat panel for tools and files' },
               { src: omniMobileMeetings, alt: 'Mobile Meetings with a day view, calendar, and create-meeting flow' },
               { src: omniMobileHistory, alt: 'Mobile History with threads, artifacts, and sort/filter options' },
-              { src: omniFilesHome, alt: 'The Files hub empty state with a promo for AI image generation and file-type filters' },
-              { src: omniFilesImageGen, alt: 'Recent AI-generated images alongside a team’s uploaded files' },
             ],
           },
         ],
       },
       {
-        index: '07',
+        index: '08',
         title: 'Admin',
         headline: 'Admins decide who gets Omni and what it can do',
         body: [
@@ -525,12 +546,13 @@ export const caseStudies: CaseStudy[] = [
             kind: 'cards',
             title: 'A sample of what the team designed',
             columns: 3,
+            list: true,
             items: [
-              { title: 'Scheduled tasks' }, { title: 'Deep research' }, { title: 'Workspaces' },
-              { title: 'Presentations' }, { title: 'Sheets' }, { title: 'Files' },
-              { title: 'Memory' }, { title: 'Agent builder' }, { title: 'Human in the loop' },
-              { title: 'Computer use' }, { title: 'Sharing' }, { title: 'Browser extension' },
-              { title: 'Desktop app' }, { title: 'Mobile' }, { title: 'Admin controls' },
+              { title: 'Scheduled tasks', icon: 'calendar' }, { title: 'Deep research', icon: 'telescope' }, { title: 'Workspaces', icon: 'folder' },
+              { title: 'Presentations', icon: 'presentation' }, { title: 'Sheets', icon: 'sheet' }, { title: 'Files', icon: 'files' },
+              { title: 'Memory', icon: 'brain' }, { title: 'Agent builder', icon: 'bot' }, { title: 'Human in the loop', icon: 'userCheck' },
+              { title: 'Computer use', icon: 'pointer' }, { title: 'Sharing', icon: 'share' }, { title: 'Browser extension', icon: 'puzzle' },
+              { title: 'Desktop app', icon: 'monitor' }, { title: 'Mobile', icon: 'phone' }, { title: 'Admin controls', icon: 'shield' },
             ],
           },
         ],
@@ -539,7 +561,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'smart-scan-file-organization',
-    cover: { src: smartscanCover, alt: 'SmartScan: a report with extracted columns for each document' },
+    cover: { src: smartscanCover, alt: 'SmartScan: adding a column to a report by describing it in plain language' },
     title: 'SmartScan',
     shortTitle: 'Smartscan',
     summary:
@@ -663,7 +685,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'rebuilding-greenlights-ia',
-    cover: { src: glxCover, alt: "Greenlight: the Hub concept shown in three parent screens", frame: 'none' },
+    cover: { src: glxCover, alt: "Greenlight's parent home: a Send money button beside each kid's balance, with shortcuts below", frame: 'none' },
     title: 'Greenlight IA',
     shortTitle: 'Greenlight IA',
     summary:
@@ -817,12 +839,13 @@ export const caseStudies: CaseStudy[] = [
           },
           {
             kind: 'cards',
-            title: 'One question per section',
+            title: 'Questions to answer',
+            list: true,
             items: [
-              { title: 'What do I need to act on?' },
-              { title: 'Where do I get my top tasks done?' },
-              { title: 'Where do I learn things that help me raise my family?' },
-              { title: "How do I keep up with what's happening across the family?" },
+              { title: 'What do I need to act on?', icon: 'bell' },
+              { title: 'Where do I get my top tasks done?', icon: 'listChecks' },
+              { title: 'Where do I learn things that help me raise my family?', icon: 'book' },
+              { title: "How do I keep up with what's happening across the family?", icon: 'users' },
             ],
           },
           {
@@ -884,6 +907,25 @@ export const caseStudies: CaseStudy[] = [
                 alt: 'Activity feed with purchases, transfers, chores and suggestions like Suggest a Savings Goal',
                 title: 'Activity feed',
                 body: "What's happening across the family, with suggestions tucked in where they fit.",
+              },
+            ],
+          },
+          {
+            kind: 'features',
+            title: 'The other two, up close',
+            variant: 'wide',
+            items: [
+              {
+                src: glxAssistantCards,
+                alt: 'Assistant cards: a request to approve, money in, tasks completed, driving insights, and a you’re all caught up state',
+                title: 'The Assistant: a daily stack of cards',
+                body: 'The most important stuff on the account, front and center. Swiping through is meant to build a habit that brings people back.',
+              },
+              {
+                src: glxHeartbeatCards,
+                alt: 'Heartbeat cards: spending chart, family poll, trip summary, level up celebration',
+                title: 'Heartbeat: cards worth coming back for',
+                body: 'Family data, wins to celebrate, polls, even features people haven’t tried yet. Every card can be liked or dismissed, so the feed learns what each family cares about.',
               },
             ],
           },

@@ -39,11 +39,14 @@ export function CaseStudyCard({ study, index }: { study: CaseStudy; index: numbe
           )}
         </div>
       </div>
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="font-display text-[22px] leading-[1.05] font-bold tracking-[-0.045em] text-heading">
-          {study.title}
-        </span>
-        <span className="font-mono text-[10px] text-label">{String(index + 1).padStart(2, '0')}</span>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="font-display text-[22px] leading-[1.05] font-bold tracking-[-0.045em] text-heading">
+            {study.title}
+          </span>
+          <span className="font-mono text-[10px] text-label">{String(index + 1).padStart(2, '0')}</span>
+        </div>
+        {study.tagline && <p className="text-[15px] leading-[1.45] text-muted">{study.tagline}</p>}
       </div>
     </Link>
   )

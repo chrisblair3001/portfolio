@@ -1,4 +1,42 @@
-import { Check, Key, Link, List, Lock, MessageSquare, Search, Star, Users, Wrench, Zap, type LucideIcon } from 'lucide-react'
+import {
+  BookOpen,
+  ListChecks,
+  Bell,
+  Bookmark,
+  Bot,
+  Brain,
+  CalendarClock,
+  Check,
+  Files,
+  FolderKanban,
+  Globe,
+  Headphones,
+  Image,
+  Key,
+  Link,
+  List,
+  Lock,
+  MessageSquare,
+  Mic,
+  Monitor,
+  MousePointerClick,
+  Presentation,
+  Puzzle,
+  Search,
+  Share2,
+  Sheet,
+  ShieldCheck,
+  SkipForward,
+  SlidersHorizontal,
+  Smartphone,
+  Star,
+  Telescope,
+  UserCheck,
+  Users,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
 import type { CaseStudyBlock, CaseStudyScreen, IconName, VisualName } from '../data/caseStudyTypes'
 import { useState } from 'react'
 import CaseStudyVideo from './CaseStudyVideo'
@@ -27,6 +65,31 @@ const ICONS: Record<IconName, LucideIcon> = {
   chat: MessageSquare,
   link: Link,
   lock: Lock,
+  headphones: Headphones,
+  globe: Globe,
+  mic: Mic,
+  image: Image,
+  bookmark: Bookmark,
+  skip: SkipForward,
+  sliders: SlidersHorizontal,
+  calendar: CalendarClock,
+  telescope: Telescope,
+  folder: FolderKanban,
+  presentation: Presentation,
+  sheet: Sheet,
+  files: Files,
+  brain: Brain,
+  bot: Bot,
+  userCheck: UserCheck,
+  pointer: MousePointerClick,
+  share: Share2,
+  puzzle: Puzzle,
+  monitor: Monitor,
+  phone: Smartphone,
+  shield: ShieldCheck,
+  bell: Bell,
+  listChecks: ListChecks,
+  book: BookOpen,
 }
 
 // Abstract UI sketches for cards: a few shapes that suggest the idea without being a screenshot.
@@ -100,10 +163,7 @@ function Visual({ name }: { name: VisualName }) {
       {name === 'nav' && (
         <div className="flex gap-4">
           {[false, true, false, false, false].map((on, i) => (
-            <span
-              key={i}
-              className={`size-11 rounded-full ${on ? 'bg-[#f7f5f2]' : 'border-[3px] border-border'}`}
-            />
+            <span key={i} className={`size-11 rounded-full ${on ? 'bg-[#f7f5f2]' : 'border-[3px] border-border'}`} />
           ))}
         </div>
       )}
@@ -145,11 +205,57 @@ function Caption({ screen }: { screen: CaseStudyScreen }) {
   )
 }
 
+// Wide boards side by side, each with a title and a note under it. Column widths follow each
+// board's shape, so the boards share one height and the text below starts on one line.
+function WideFeatures({ block }: { block: Extract<CaseStudyBlock, { kind: 'features' }> }) {
+  const [ratios, setRatios] = useState<(number | undefined)[]>([])
+  const ready = ratios.filter(Boolean).length === block.items.length
+  return (
+    <Block title={block.title}>
+      <div
+        className="grid grid-cols-1 gap-10 md:grid-cols-[var(--cols)] md:gap-8"
+        style={
+          {
+            '--cols': ready ? ratios.map((r) => `minmax(0, ${r}fr)`).join(' ') : 'repeat(2, minmax(0, 1fr))',
+          } as React.CSSProperties
+        }
+      >
+        {block.items.map((item, i) => (
+          <div key={item.src} className="flex flex-col gap-5">
+            <ZoomImage
+              src={item.src}
+              alt={item.alt}
+              className="h-auto w-full rounded-xl"
+              onLoad={(e) => {
+                const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+                if (w && h) setRatios((r) => Object.assign([...r], { [i]: w / h }))
+              }}
+            />
+            <div className="flex flex-col gap-2">
+              <p className="font-display text-2xl font-bold tracking-[-0.03em] text-heading">{item.title}</p>
+              <p className="text-base leading-[1.6] text-muted">{item.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Block>
+  )
+}
+
 function Screens({ block }: { block: Extract<CaseStudyBlock, { kind: 'screens' }> }) {
   const { screens, scroll, height = 380, variant = 'phone' } = block
   const wide = variant === 'wide'
   const columns = block.columns ?? screens.length
   const [open, setOpen] = useState<number | null>(null)
+  // Each screen's width / height, filled in as the images load. A wide row without a crop gives its
+  // columns widths in proportion to these, so every screen in the row ends up the same height and
+  // the captions line up, with nothing cropped.
+  const [ratios, setRatios] = useState<(number | undefined)[]>([])
+  const justified = wide && !block.aspect && screens.length > 1 && ratios.filter(Boolean).length === screens.length
+  const onLoad = (i: number) => (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+    if (w && h) setRatios((r) => Object.assign([...r], { [i]: w / h }))
+  }
 
   const lightbox = open !== null && (
     <Lightbox images={screens} index={open} onClose={() => setOpen(null)} onNavigate={setOpen} />
@@ -182,7 +288,11 @@ function Screens({ block }: { block: Extract<CaseStudyBlock, { kind: 'screens' }
     <>
       <div
         className="no-scrollbar flex gap-6 overflow-x-auto pb-2 md:grid md:overflow-visible"
-        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+        style={{
+          gridTemplateColumns: justified
+            ? ratios.map((r) => `minmax(0, ${r}fr)`).join(' ')
+            : `repeat(${columns}, minmax(0, 1fr))`,
+        }}
       >
         {screens.map((screen, i) => (
           <figure
@@ -193,8 +303,12 @@ function Screens({ block }: { block: Extract<CaseStudyBlock, { kind: 'screens' }
               src={screen.src}
               alt={screen.alt}
               onClick={() => setOpen(i)}
+              onLoad={onLoad(i)}
+              style={wide && block.aspect ? { aspectRatio: block.aspect } : undefined}
               className={
-                wide ? 'h-auto w-full rounded-md border border-hairline' : `h-auto w-full max-w-[300px] ${PHONE_SHADOW}`
+                wide
+                  ? `h-auto w-full rounded-md border border-hairline ${block.aspect ? 'object-cover object-left-top' : ''}`
+                  : `h-auto w-full max-w-[300px] ${PHONE_SHADOW}`
               }
             />
             <Caption screen={screen} />
@@ -228,7 +342,7 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
             </div>
             <ol className="flex flex-col justify-center gap-8">
               {block.points.map((point, i) => (
-                <li key={point.title} className="flex gap-5 border-t border-hairline pt-6">
+                <li key={point.title} className="flex items-baseline gap-5 border-t border-hairline pt-6">
                   <span className="font-mono text-sm font-medium text-accent">{String(i + 1).padStart(2, '0')}</span>
                   <div className="flex flex-col gap-2">
                     <p className="font-display text-2xl font-bold tracking-[-0.03em] text-heading">{point.title}</p>
@@ -245,7 +359,7 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
       const max = Math.max(...block.rows.map((r) => r.value))
       return (
         <Block title={block.title}>
-          <div className="flex flex-col">
+          <div className={`${PANEL} flex flex-col px-6 py-2 sm:px-8 [&>*:first-child]:border-t-0`}>
             {block.rows.map((row, i) => (
               <div
                 key={row.label}
@@ -256,14 +370,16 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
                 <div className="col-span-2 h-3 sm:col-span-1">
                   <div
                     className={`h-full rounded-[2px] ${i === 0 ? GRADIENT : 'bg-border'}`}
-                    style={{ width: `${Math.max((row.value / max) * 100, 0.4)}%` }}
+                    style={{
+                      width: `${Math.max((row.value / max) * 100, 0.4)}%`,
+                    }}
                   />
                 </div>
               </div>
             ))}
           </div>
           {block.note && (
-            <div className="flex items-stretch gap-5 self-start rounded-2xl border border-hairline bg-[#1c1b19] py-5 pr-8 pl-5">
+            <div className="flex items-stretch gap-5 self-start rounded-2xl border border-hairline bg-surface py-5 pr-8 pl-5">
               <span className={`w-1.5 rounded-full ${GRADIENT}`} />
               <p className="text-base text-heading">{block.note}</p>
             </div>
@@ -278,7 +394,9 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
       const sizes = [34, 66, 100]
       return (
         <Block title={block.title}>
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-16">
+          <div
+            className={`${PANEL} grid grid-cols-1 items-center gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-16`}
+          >
             <div className="relative mx-auto aspect-square w-full max-w-[420px]">
               {block.layers
                 .map((layer, k) => ({ layer, k }))
@@ -287,7 +405,11 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
                   <div
                     key={layer.label}
                     className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-border/60"
-                    style={{ width: `${sizes[k]}%`, height: `${sizes[k]}%`, background: shades[k] }}
+                    style={{
+                      width: `${sizes[k]}%`,
+                      height: `${sizes[k]}%`,
+                      background: shades[k],
+                    }}
                   />
                 ))}
               {block.people?.map((person) => (
@@ -306,7 +428,10 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
             <div className="flex flex-col gap-8">
               <div className="flex flex-col">
                 {block.layers.map((layer) => (
-                  <div key={layer.label} className="flex flex-col gap-1 border-t border-hairline py-4 sm:flex-row sm:gap-8">
+                  <div
+                    key={layer.label}
+                    className="flex flex-col gap-1 border-t border-hairline py-4 sm:flex-row sm:gap-8"
+                  >
                     <p className={`${SUB} sm:w-[160px] sm:shrink-0`}>{layer.label}</p>
                     <p className="text-base text-heading">{layer.who}</p>
                   </div>
@@ -321,7 +446,7 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
     }
 
     case 'cards': {
-      const hasIcons = block.items.some((item) => item.icon)
+      const hasIcons = block.items.some((item) => item.icon) && !block.list
       const cols = block.columns ?? (hasIcons ? 3 : 2)
       return (
         <Block title={block.title}>
@@ -331,7 +456,7 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
               return hasIcons ? (
                 <div
                   key={item.title}
-                  className="flex min-h-[170px] flex-col gap-6 rounded-2xl border border-hairline bg-[#1c1b19] p-6"
+                  className="flex min-h-[170px] flex-col gap-6 rounded-2xl border border-hairline bg-surface p-6"
                 >
                   {Icon && (
                     <span className="flex size-12 items-center justify-center rounded-xl bg-[#2a2826]">
@@ -353,10 +478,15 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
                   {item.visual && <Visual name={item.visual} />}
                   {item.image && (
                     <div className="flex h-[130px] items-center justify-center overflow-hidden rounded-2xl border border-hairline bg-[#22201e] px-4">
-                      <ZoomImage src={item.image.src} alt={item.image.alt} className="max-h-full max-w-full rounded-md" />
+                      <ZoomImage
+                        src={item.image.src}
+                        alt={item.image.alt}
+                        className="max-h-full max-w-full rounded-md"
+                      />
                     </div>
                   )}
-                  <p className="font-display text-xl leading-[1.2] font-bold tracking-[-0.025em] text-heading">
+                  <p className="flex items-start gap-3 font-display text-xl leading-[1.2] font-bold tracking-[-0.025em] text-heading">
+                    {Icon && <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" strokeWidth={1.75} />}
                     {item.title}
                   </p>
                   {item.body && <p className="text-base leading-[1.6] text-body">{item.body}</p>}
@@ -376,6 +506,7 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
       )
 
     case 'features':
+      if (block.variant === 'wide') return <WideFeatures block={block} />
       return (
         <Block title={block.title}>
           <div className="grid grid-cols-1 gap-12 md:grid-cols-2">
@@ -452,7 +583,13 @@ export function BlockView({ block }: { block: CaseStudyBlock }) {
             <div className="flex flex-col gap-3">
               <div className="flex h-3 overflow-hidden rounded-[3px]">
                 {block.split.map((part, i) => (
-                  <div key={part.label} style={{ width: `${part.pct}%`, background: tones[i] ?? tones[3] }} />
+                  <div
+                    key={part.label}
+                    style={{
+                      width: `${part.pct}%`,
+                      background: tones[i] ?? tones[3],
+                    }}
+                  />
                 ))}
               </div>
               <p className="font-mono text-xs tracking-[0.04em] text-label">
