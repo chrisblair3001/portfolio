@@ -35,17 +35,25 @@ export type ParticleSettings = typeof WHISPER
 export type Piece = { text: string; className?: string; fixed?: boolean }
 
 // Text with no colour of its own (a gradient clipped to the text) gets dots from this gradient. It
-// matches DRIFT_GRADIENT below, a background SIZE times the text's width whose position drifts from
-// 0% to 100%. Each dot takes the colour under it in the live drift, frame by frame.
+// matches DRIFT_GRADIENT below: a radial gradient on a background SIZE times the text's width, whose
+// position drifts from 0% to 100%. Each dot takes the colour under it in the live drift, frame by
+// frame.
 const G1 = [241, 252, 247]
 const G2 = [142, 228, 188]
 const G3 = [198, 171, 242]
 const SIZE = 1.4
+// The ellipse's centre and radii, as fractions of the background (keep in step with DRIFT_GRADIENT).
+// On phones the phrase box is the full screen width and two lines tall while the words stop short
+// of its right edge, so there the ellipse is narrower, sits higher, and reaches down to the second
+// line, so the lilac still lands on the text.
+const ELLIPSE = { cx: 0.32, cy: 0.3, rx: 0.6, ry: 1.2 }
+const ELLIPSE_PHONE = { cx: 0.34, cy: 0.2, rx: 0.55, ry: 0.9 }
+const PHONE = '(max-width: 639px)'
 const STOPS: [number, number[]][] = [
   [0, G1],
-  [0.14, G1],
-  [0.39, G2],
-  [0.57, G3],
+  [0.36, G2],
+  [0.6, G2],
+  [0.9, G3],
   [1, G3],
 ]
 const BUCKETS = 24
@@ -59,26 +67,31 @@ const GRADIENT = Array.from({ length: BUCKETS }, (_, z) => {
 })
 
 /**
- * Near-white, mint and lavender, wider than the text and sliding slowly back and forth under it
- * (the gradient-drift keyframes in index.css) unless the visitor prefers reduced motion. Halfway
- * through the drift the stops sit at 0%, 35% and 60% of the text.
+ * Mostly mint: a near-white glow off to the upper left of centre, mint through the middle, and
+ * lavender around the far edge of the ellipse as an accent. The background is wider than the text
+ * and slides slowly back and forth under it (the gradient-drift keyframes in index.css) unless the
+ * visitor prefers reduced motion, so the glow wanders and the lavender comes and goes at the end.
  */
 export const DRIFT_GRADIENT =
-  'bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g1)_14%,var(--color-g2)_39%,var(--color-g3)_57%,var(--color-g3)_100%)] bg-[length:140%_100%] bg-[position:50%_0%] motion-safe:animate-[gradient-drift_4s_ease-in-out_-2s_infinite_alternate] bg-clip-text text-transparent [-webkit-background-clip:text]'
+  'bg-[radial-gradient(ellipse_60%_120%_at_32%_30%,var(--color-g1)_0%,var(--color-g2)_36%,var(--color-g2)_60%,var(--color-g3)_90%)] max-sm:bg-[radial-gradient(ellipse_55%_90%_at_34%_20%,var(--color-g1)_0%,var(--color-g2)_36%,var(--color-g2)_60%,var(--color-g3)_90%)] bg-[length:140%_100%] bg-[position:50%_0%] motion-safe:animate-[gradient-drift_4s_ease-in-out_-2s_infinite_alternate] bg-clip-text text-transparent [-webkit-background-clip:text]'
 
-// Where along the background (0 to 1) a point a fraction u across the text falls right now.
-function gradientAt(el: HTMLElement, u: number) {
+// How far the background has slid right now, as a fraction of its width.
+function driftOf(el: HTMLElement) {
   const pos = parseFloat(getComputedStyle(el).backgroundPositionX)
   const x = Number.isFinite(pos) ? pos / 100 : 0.5
-  return (u + (SIZE - 1) * x) / SIZE
+  return ((SIZE - 1) * x) / SIZE
 }
+
+// The gradient bucket for a point at (u, v) on the background, before the drift.
+const bucketAt = (u: number, v: number, drift: number, e: typeof ELLIPSE) =>
+  Math.round(Math.min(1, Math.hypot((u + drift - e.cx) / e.rx, (v - e.cy) / e.ry)) * (BUCKETS - 1))
 
 // How far past the text the dust may travel before it is cut off.
 const BLEED = 140
 
-// `c` is a fixed colour's index, or -1 for gradient text, whose colour comes from `g`: the dot's
-// place along the gradient before the drift is added. `k` is the colour index it is drawn in.
-type Dot = { x: number; y: number; c: number; g: number }
+// `c` is a fixed colour's index, or -1 for gradient text, whose colour comes from `gu` and `gv`: the
+// dot's place on the gradient's background before the drift. `k` is the colour index it is drawn in.
+type Dot = { x: number; y: number; c: number; gu: number; gv: number }
 type Sample = { pts: Dot[]; left: number; right: number; top: number; bottom: number; cx: number; cy: number }
 type Particle = {
   x: number
@@ -88,7 +101,8 @@ type Particle = {
   tx: number
   ty: number
   c: number
-  g: number
+  gu: number
+  gv: number
   k: number
   act: number
   r: number
@@ -241,6 +255,8 @@ export default function ParticleText({
       const pts: Dot[] = []
       const gl = tr.left - c0.left
       const gw = tr.width || 1
+      const gt = tr.top - c0.top
+      const gh = tr.height || 1
       for (const word of el.querySelectorAll<HTMLElement>('[data-word]')) {
         const wr = word.getBoundingClientRect()
         const br = (word.lastElementChild as HTMLElement).getBoundingClientRect()
@@ -274,7 +290,7 @@ export default function ParticleText({
               const jy = Math.min(H - 1, Math.max(0, Math.round(y + (Math.random() - 0.5) * step)))
               if (data[(jy * W + jx) * 4 + 3] > 110) {
                 const X = ox + jx
-                pts.push({ x: X, y: oy + jy, c: own, g: (X - gl) / gw / SIZE })
+                pts.push({ x: X, y: oy + jy, c: own, gu: (X - gl) / gw / SIZE, gv: (oy + jy - gt) / gh })
               }
             }
           }
@@ -304,7 +320,7 @@ export default function ParticleText({
       const hw = (S.right - S.left) / 2 || 1
       const hh = (S.bottom - S.top) / 2 || 1
       parts = S.pts.map((q) => {
-        const o: Particle = { x: q.x, y: q.y, vx: 0, vy: 0, tx: q.x, ty: q.y, c: q.c, g: q.g, k: 0, act: 0, r: 0.7 + Math.random() * 0.6, die: false }
+        const o: Particle = { x: q.x, y: q.y, vx: 0, vy: 0, tx: q.x, ty: q.y, c: q.c, gu: q.gu, gv: q.gv, k: 0, act: 0, r: 0.7 + Math.random() * 0.6, die: false }
         if (!poke && p.burst > 0) {
           const dx = (q.x - S.cx) / hw
           const dy = (q.y - S.cy) / hh
@@ -334,7 +350,7 @@ export default function ParticleText({
       const tg = S.pts.slice()
       while (parts.length < tg.length) {
         const s = parts[Math.floor(Math.random() * parts.length)] ?? { x: S.cx, y: S.cy, vx: 0, vy: 0 }
-        parts.push({ x: s.x, y: s.y, vx: s.vx, vy: s.vy, tx: 0, ty: 0, c: 0, g: 0, k: 0, act: 0, r: 0.7 + Math.random() * 0.6, die: false })
+        parts.push({ x: s.x, y: s.y, vx: s.vx, vy: s.vy, tx: 0, ty: 0, c: 0, gu: 0, gv: 0, k: 0, act: 0, r: 0.7 + Math.random() * 0.6, die: false })
       }
       parts.sort((a, b) => a.x - b.x)
       tg.sort((a, b) => a.x - b.x)
@@ -351,7 +367,8 @@ export default function ParticleText({
         q.tx = g.x
         q.ty = g.y
         q.c = g.c
-        q.g = g.g
+        q.gu = g.gu
+        q.gv = g.gv
         q.die = die
         q.act = t + p.stagger * 900 * Math.min(1, Math.abs(g.x - oc) / oR)
       }
@@ -384,10 +401,9 @@ export default function ParticleText({
       const base = Math.max(0.35, p.density * 0.5 * p.size)
       // Gradient dots take the colour under them in the live, drifting gradient, so the dust and the
       // solid text it hands over to always agree, and each phrase picks up where the last one was.
-      const drift = gradientAt(el, 0)
-      for (const q of parts) {
-        q.k = q.c >= 0 ? q.c : Math.round(Math.min(1, Math.max(0, drift + q.g)) * (BUCKETS - 1))
-      }
+      const drift = driftOf(el)
+      const e = window.matchMedia(PHONE).matches ? ELLIPSE_PHONE : ELLIPSE
+      for (const q of parts) q.k = q.c >= 0 ? q.c : bucketAt(q.gu, q.gv, drift, e)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
       const dieA = mode === 'form' ? Math.max(0, 1 - (t - phaseAt) / 700) : 0

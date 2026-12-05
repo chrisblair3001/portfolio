@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { DRIFT_GRADIENT } from '../components/ParticleText'
 
 // Reference pages for the tokens and the repeated class patterns. They describe the site's styling;
 // there is nothing to import from them, so they are not synced as components.
@@ -44,15 +45,24 @@ export const Colors: Story = {
         ))}
       </div>
       <div className="flex flex-col gap-3">
-        <p className="font-display text-xl font-bold tracking-[-0.02em] text-heading">Headline gradient</p>
-        <p
-          className="bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g2)_35%,var(--color-g3)_60%)] bg-clip-text font-display text-6xl font-bold tracking-[-0.045em] text-transparent"
-        >
-          the age of AI
+        <p className="font-display text-xl font-bold tracking-[-0.02em] text-heading">Hero gradient</p>
+        <p className="self-start font-display text-6xl font-bold tracking-[-0.045em]">
+          <span className={`inline-block px-[0.14em] py-[0.2em] ${DRIFT_GRADIENT}`}>the age of AI</span>
         </p>
         <p className="text-sm text-muted">
-          linear-gradient(93deg, g1 0%, g2 35%, g3 60%), clipped to the text. Gradient letters need padding with an
-          equal negative margin (0.2em 0.14em) so swashes and the ampersand are not cut off.
+          DRIFT_GRADIENT (in ParticleText), for the home hero phrase only: a radial gradient that is mostly mint (g2),
+          with a near-white glow (g1) up and left of centre and lavender (g3) as an accent at the far edge. It is 140%
+          of the text's width and drifts back and forth every 4 seconds; phones use a narrower, higher ellipse so the
+          lavender lands on the second line.
+        </p>
+        <p className="font-display text-xl font-bold tracking-[-0.02em] text-heading">Title gradient</p>
+        <p className="bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g2)_58%,var(--color-g3)_100%)] bg-clip-text font-display text-6xl font-bold tracking-[-0.045em] text-transparent">
+          31 days
+        </p>
+        <p className="text-sm text-muted">
+          linear-gradient(93deg, g1 0%, g2 58%, g3 100%), clipped to the text: case study titles and figures. Gradient
+          letters need padding with an equal negative margin (0.2em 0.14em) so swashes and the ampersand are not cut
+          off.
         </p>
       </div>
     </div>
