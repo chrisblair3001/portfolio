@@ -20,7 +20,8 @@ import smartscanReportsVideo from '../assets/videos/smartscan-reports.mp4'
 import smartscanReportsPoster from '../assets/videos/smartscan-reports-poster.webp'
 import smartscanExplorerVideo from '../assets/videos/smartscan-explorer.mp4'
 import smartscanExplorerPoster from '../assets/videos/smartscan-explorer-poster.webp'
-import glxCover from '../assets/covers/glx-hub-home.webp'
+import glxCover from '../assets/glx-c-hub.webp'
+import glxCoverDark from '../assets/covers/glx-phone-dark-home.webp'
 import glxOldHome from '../assets/glx-old-home.webp'
 import glxExplore1 from '../assets/glx-explore-1.webp'
 import glxExplore2 from '../assets/glx-explore-2.webp'
@@ -685,7 +686,14 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'rebuilding-greenlights-ia',
-    cover: { src: glxCover, alt: "Greenlight's parent home: a Send money button beside each kid's balance, with shortcuts below", frame: 'none' },
+    cover: {
+      src: glxCover,
+      alt: "Greenlight's Hub on two phones: the parent home with each kid's balance, and a kid's home in dark mode",
+      phones: [
+        { src: glxCoverDark, x: 64, y: 15, width: 40 },
+        { src: glxCover, x: 38, y: 8, width: 42 },
+      ],
+    },
     title: 'Greenlight IA',
     shortTitle: 'Greenlight IA',
     summary:
