@@ -52,7 +52,7 @@ import StackBlock from './StackBlock'
 const SUB = 'font-mono text-xs font-medium tracking-[0.06em] text-label uppercase'
 const PANEL = 'rounded-2xl border border-hairline bg-[#181716]'
 const PHONE_SHADOW = 'drop-shadow-[0_24px_36px_rgb(0_0_0/0.45)]'
-const GRADIENT = 'bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g2)_100%)]'
+const GRADIENT = 'bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g2)_58%,var(--color-g3)_100%)]'
 
 const ICONS: Record<IconName, LucideIcon> = {
   star: Star,

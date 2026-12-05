@@ -34,13 +34,16 @@ export type ParticleSettings = typeof WHISPER
 export type Piece = { text: string; className?: string; fixed?: boolean }
 
 // Text with no colour of its own (a gradient clipped to the text) gets dots from this gradient,
-// matching --color-g1 to --color-g2 across 60% of the block.
-const G1 = [198, 244, 50]
-const G2 = [53, 224, 196]
+// matching --color-g1 (0%), --color-g2 (35%) and --color-g3 (60%) across the block.
+const G1 = [241, 252, 247]
+const G2 = [142, 228, 188]
+const G3 = [198, 171, 242]
+const MID = 35 / 60
 const BUCKETS = 12
 const GRADIENT = Array.from({ length: BUCKETS }, (_, z) => {
   const f = z / (BUCKETS - 1)
-  return `rgb(${G1.map((c, i) => Math.round(c + (G2[i] - c) * f)).join(',')})`
+  const [from, to, t] = f < MID ? [G1, G2, f / MID] : [G2, G3, (f - MID) / (1 - MID)]
+  return `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * t)).join(',')})`
 })
 
 // How far past the text the dust may travel before it is cut off.

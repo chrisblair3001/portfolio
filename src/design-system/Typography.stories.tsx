@@ -26,7 +26,7 @@ export const Typography: Story = {
       </div>
       <div className="flex flex-col gap-2">
         <span className={LABEL}>Case study title, 800, up to 220px, gradient fill</span>
-        <p className="bg-[linear-gradient(93deg,var(--color-g1),var(--color-g2))] bg-clip-text px-[0.08em] pt-[0.06em] pb-[0.16em] font-display text-[clamp(96px,17vw,220px)] leading-[0.82] font-extrabold tracking-[-0.06em] text-transparent">
+        <p className="bg-[linear-gradient(93deg,var(--color-g1),var(--color-g2)_58%,var(--color-g3))] bg-clip-text px-[0.08em] pt-[0.06em] pb-[0.16em] font-display text-[clamp(96px,17vw,220px)] leading-[0.82] font-extrabold tracking-[-0.06em] text-transparent">
           Omni
         </p>
       </div>

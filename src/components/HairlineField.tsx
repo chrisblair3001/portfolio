@@ -37,7 +37,7 @@ export default function HairlineField({ className = '' }: { className?: string }
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const ink = readColor('--color-ink', [242, 240, 236])
     const bg = readColor('--color-bg', [18, 18, 18])
-    const accentFull = readColor('--color-accent', [198, 244, 50])
+    const accentFull = readColor('--color-accent', [142, 228, 188])
     const accent = accentFull.map((v, i) => v * (1 - ACCENT_BLEND) + bg[i] * ACCENT_BLEND)
     const inkCss = ink.join(',')
 

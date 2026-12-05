@@ -16,5 +16,5 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The headline. "Design leadership for" is fixed; the phrase after it rotates every few seconds with letters rising in one after another, in a lime-to-teal gradient that sweeps side to side. */
+/** The headline. "Design leadership for" is fixed; the phrase after it rotates every few seconds with letters rising in one after another, in a near-white, mint and lavender gradient that sweeps side to side. */
 export const Default: Story = {}
