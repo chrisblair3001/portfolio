@@ -114,6 +114,12 @@ body {
   to { transform: translateY(0); }
 }
 
+/* The hero phrase's gradient sliding slowly under the text (see DRIFT_GRADIENT in ParticleText). */
+@keyframes gradient-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 0%; }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;

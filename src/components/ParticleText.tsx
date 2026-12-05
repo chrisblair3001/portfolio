@@ -22,6 +22,7 @@ export const WHISPER = {
   stagger: 0.75, // delay sweeping across the text while re-forming
   origin: 0, // where the stagger starts: 0 left, 0.5 centre, 1 right
   solid: 800, // ms crossfade from dots to the solid text
+  fade: 120, // ms the solid text takes to give way to the dust
   cursor: 1.1, // how hard the pointer pushes the dust
   hold: 3.2, // seconds each item stays
 }
@@ -33,25 +34,66 @@ export type ParticleSettings = typeof WHISPER
  */
 export type Piece = { text: string; className?: string; fixed?: boolean }
 
-// Text with no colour of its own (a gradient clipped to the text) gets dots from this gradient,
-// matching --color-g1 (0%), --color-g2 (35%) and --color-g3 (60%) across the block.
+// Text with no colour of its own (a gradient clipped to the text) gets dots from this gradient. It
+// matches DRIFT_GRADIENT below, a background SIZE times the text's width whose position drifts from
+// 0% to 100%. Each dot takes the colour under it in the live drift, frame by frame.
 const G1 = [241, 252, 247]
 const G2 = [142, 228, 188]
 const G3 = [198, 171, 242]
-const MID = 35 / 60
-const BUCKETS = 12
+const SIZE = 1.4
+const STOPS: [number, number[]][] = [
+  [0, G1],
+  [0.14, G1],
+  [0.39, G2],
+  [0.57, G3],
+  [1, G3],
+]
+const BUCKETS = 24
 const GRADIENT = Array.from({ length: BUCKETS }, (_, z) => {
   const f = z / (BUCKETS - 1)
-  const [from, to, t] = f < MID ? [G1, G2, f / MID] : [G2, G3, (f - MID) / (1 - MID)]
+  const k = Math.max(1, STOPS.findIndex(([s]) => s >= f))
+  const [s0, from] = STOPS[k - 1]
+  const [s1, to] = STOPS[k]
+  const t = s1 > s0 ? (f - s0) / (s1 - s0) : 0
   return `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * t)).join(',')})`
 })
+
+/**
+ * Near-white, mint and lavender, wider than the text and sliding slowly back and forth under it
+ * (the gradient-drift keyframes in index.css) unless the visitor prefers reduced motion. Halfway
+ * through the drift the stops sit at 0%, 35% and 60% of the text.
+ */
+export const DRIFT_GRADIENT =
+  'bg-[linear-gradient(93deg,var(--color-g1)_0%,var(--color-g1)_14%,var(--color-g2)_39%,var(--color-g3)_57%,var(--color-g3)_100%)] bg-[length:140%_100%] bg-[position:50%_0%] motion-safe:animate-[gradient-drift_4s_ease-in-out_-2s_infinite_alternate] bg-clip-text text-transparent [-webkit-background-clip:text]'
+
+// Where along the background (0 to 1) a point a fraction u across the text falls right now.
+function gradientAt(el: HTMLElement, u: number) {
+  const pos = parseFloat(getComputedStyle(el).backgroundPositionX)
+  const x = Number.isFinite(pos) ? pos / 100 : 0.5
+  return (u + (SIZE - 1) * x) / SIZE
+}
 
 // How far past the text the dust may travel before it is cut off.
 const BLEED = 140
 
-type Dot = { x: number; y: number; c: number }
+// `c` is a fixed colour's index, or -1 for gradient text, whose colour comes from `g`: the dot's
+// place along the gradient before the drift is added. `k` is the colour index it is drawn in.
+type Dot = { x: number; y: number; c: number; g: number }
 type Sample = { pts: Dot[]; left: number; right: number; top: number; bottom: number; cx: number; cy: number }
-type Particle = { x: number; y: number; vx: number; vy: number; tx: number; ty: number; c: number; act: number; r: number; die: boolean }
+type Particle = {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  tx: number
+  ty: number
+  c: number
+  g: number
+  k: number
+  act: number
+  r: number
+  die: boolean
+}
 
 // Each word is its own nowrap span (so lines only break between words) holding a span per piece,
 // plus a zero-size marker whose bottom edge is the text baseline.
@@ -232,8 +274,7 @@ export default function ParticleText({
               const jy = Math.min(H - 1, Math.max(0, Math.round(y + (Math.random() - 0.5) * step)))
               if (data[(jy * W + jx) * 4 + 3] > 110) {
                 const X = ox + jx
-                const c = own >= 0 ? own : Math.round(Math.min(1, Math.max(0, (X - gl) / (gw * 0.6))) * (BUCKETS - 1))
-                pts.push({ x: X, y: oy + jy, c })
+                pts.push({ x: X, y: oy + jy, c: own, g: (X - gl) / gw / SIZE })
               }
             }
           }
@@ -263,7 +304,7 @@ export default function ParticleText({
       const hw = (S.right - S.left) / 2 || 1
       const hh = (S.bottom - S.top) / 2 || 1
       parts = S.pts.map((q) => {
-        const o: Particle = { x: q.x, y: q.y, vx: 0, vy: 0, tx: q.x, ty: q.y, c: q.c, act: 0, r: 0.7 + Math.random() * 0.6, die: false }
+        const o: Particle = { x: q.x, y: q.y, vx: 0, vy: 0, tx: q.x, ty: q.y, c: q.c, g: q.g, k: 0, act: 0, r: 0.7 + Math.random() * 0.6, die: false }
         if (!poke && p.burst > 0) {
           const dx = (q.x - S.cx) / hw
           const dy = (q.y - S.cy) / hh
@@ -276,7 +317,7 @@ export default function ParticleText({
         return o
       })
       partOp = 1
-      setSolid(0, poke ? 90 : 120)
+      setSolid(0, poke ? 90 : p.fade)
       mode = poke ? 'poke' : 'scatter'
       phaseAt = t
       nearAt = t
@@ -293,7 +334,7 @@ export default function ParticleText({
       const tg = S.pts.slice()
       while (parts.length < tg.length) {
         const s = parts[Math.floor(Math.random() * parts.length)] ?? { x: S.cx, y: S.cy, vx: 0, vy: 0 }
-        parts.push({ x: s.x, y: s.y, vx: s.vx, vy: s.vy, tx: 0, ty: 0, c: 0, act: 0, r: 0.7 + Math.random() * 0.6, die: false })
+        parts.push({ x: s.x, y: s.y, vx: s.vx, vy: s.vy, tx: 0, ty: 0, c: 0, g: 0, k: 0, act: 0, r: 0.7 + Math.random() * 0.6, die: false })
       }
       parts.sort((a, b) => a.x - b.x)
       tg.sort((a, b) => a.x - b.x)
@@ -310,6 +351,7 @@ export default function ParticleText({
         q.tx = g.x
         q.ty = g.y
         q.c = g.c
+        q.g = g.g
         q.die = die
         q.act = t + p.stagger * 900 * Math.min(1, Math.abs(g.x - oc) / oR)
       }
@@ -340,6 +382,12 @@ export default function ParticleText({
 
     const draw = (t: number) => {
       const base = Math.max(0.35, p.density * 0.5 * p.size)
+      // Gradient dots take the colour under them in the live, drifting gradient, so the dust and the
+      // solid text it hands over to always agree, and each phrase picks up where the last one was.
+      const drift = gradientAt(el, 0)
+      for (const q of parts) {
+        q.k = q.c >= 0 ? q.c : Math.round(Math.min(1, Math.max(0, drift + q.g)) * (BUCKETS - 1))
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
       const dieA = mode === 'form' ? Math.max(0, 1 - (t - phaseAt) / 700) : 0
@@ -350,7 +398,7 @@ export default function ParticleText({
           ctx.fillStyle = colours[c]
           ctx.beginPath()
           for (const q of parts) {
-            if (q.c !== c || q.die !== !!pass) continue
+            if (q.k !== c || q.die !== !!pass) continue
             const rad = base * q.r
             ctx.moveTo(q.x + rad, q.y)
             ctx.arc(q.x, q.y, rad, 0, Math.PI * 2)
