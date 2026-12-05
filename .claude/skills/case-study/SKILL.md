@@ -70,8 +70,21 @@ image the same canvas height, the same margin, the same background and the same 
 6. **Wire them into the data.** Replace the old imports and gallery entries in `caseStudies.ts` (the
    `--snippet` output prints ready-to-paste lines). Write the alt text yourself by looking at each
    image, following the alt text rules in the rubric. Don't leave `TODO` alts behind.
-7. **Check it in the browser.** Open the case study on the dev server and look at the gallery strip
-   and the lightbox. Uniform margins should be visible at a glance.
+7. **Align every row of screenshots.** Screenshots placed side by side must share one height, so their
+   tops, bottoms and captions line up. Never leave a row where one shot sits taller than its
+   neighbour.
+   - `wide` rows do this on their own: `Screens` in `CaseStudyBlocks.tsx` sizes each column by its
+     image's shape, so nothing is cropped. Keep it that way.
+   - When a shot is much taller than the others and would make the row tiny, crop instead: set
+     `aspect` on the block (e.g. `aspect: '1120 / 682'`, the shape of the shot to match). Every shot
+     is cropped to that shape from the top left, and the lightbox still shows the whole image.
+     Cropping a screenshot is fine; cropping a design board that has content at the bottom is not.
+   - `phone` rows and `scroll` rows already share a height. Check that the source shots have the
+     same shape (the `shots.mjs` script makes them so).
+8. **Check it in the browser.** Open the case study on the dev server and look at the gallery strip
+   and the lightbox. Uniform margins should be visible at a glance. For every row of screenshots,
+   check that the images are the same height and the captions start at the same line: scroll the
+   page so lazy images load, then measure each row's image heights and caption tops.
 
 Phone frames sit on a 3:4 card by default so a row of images has similar widths (`--min-aspect 0`
 hugs the frame instead). The script never upscales silently and never edits the source file.

@@ -6,14 +6,13 @@ import CaseStudyStage from '../components/CaseStudyStage'
 import CaseStudyVideo from '../components/CaseStudyVideo'
 import Divider from '../components/Divider'
 import Footer from '../components/Footer'
+import MonoTags from '../components/MonoTags'
 import ImageGallery from '../components/ImageGallery'
 import StackBlock from '../components/StackBlock'
 import StickyHeader from '../components/StickyHeader'
 import { caseStudies } from '../data/caseStudies'
 
 const CREDIT_LABEL = 'font-mono text-[11.5px] font-medium tracking-[0.08em] text-label uppercase'
-const CHIP =
-  'rounded-full border border-border px-4 py-1.5 text-sm font-medium whitespace-nowrap text-body'
 
 export default function CaseStudyDetail() {
   const { slug } = useParams()
@@ -104,13 +103,7 @@ export default function CaseStudyDetail() {
                             <p className="font-mono text-xs font-medium tracking-[0.06em] text-label uppercase">
                               {stat.group}
                             </p>
-                            <div className="flex flex-wrap gap-3">
-                              {stat.chips.map((chip) => (
-                                <span key={chip} className={CHIP}>
-                                  {chip}
-                                </span>
-                              ))}
-                            </div>
+                            <MonoTags items={stat.chips} />
                           </div>
                         ))}
                       </div>
@@ -141,13 +134,7 @@ export default function CaseStudyDetail() {
                             <p className="font-display text-lg font-bold tracking-[-0.02em] text-heading">
                               {stat.group}
                             </p>
-                            <div className="flex flex-wrap gap-4">
-                              {stat.chips.map((chip) => (
-                                <span key={chip} className={CHIP}>
-                                  {chip}
-                                </span>
-                              ))}
-                            </div>
+                            <MonoTags items={stat.chips} />
                           </div>
                         ))}
                       </div>

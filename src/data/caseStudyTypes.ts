@@ -50,7 +50,42 @@ export type CaseStudyVideo = {
 // Small abstract UI sketches that sit above a card, to hint at what it describes.
 export type VisualName = 'tasks' | 'activity' | 'recs' | 'nav' | 'shapes' | 'palette'
 
-export type IconName = 'star' | 'key' | 'search' | 'wrench' | 'users' | 'zap' | 'list' | 'chat' | 'link' | 'lock'
+export type IconName =
+  | 'star'
+  | 'key'
+  | 'search'
+  | 'wrench'
+  | 'users'
+  | 'zap'
+  | 'list'
+  | 'chat'
+  | 'link'
+  | 'lock'
+  | 'headphones'
+  | 'globe'
+  | 'mic'
+  | 'image'
+  | 'bookmark'
+  | 'skip'
+  | 'sliders'
+  | 'calendar'
+  | 'telescope'
+  | 'folder'
+  | 'presentation'
+  | 'sheet'
+  | 'files'
+  | 'brain'
+  | 'bot'
+  | 'userCheck'
+  | 'pointer'
+  | 'share'
+  | 'puzzle'
+  | 'monitor'
+  | 'phone'
+  | 'shield'
+  | 'bell'
+  | 'listChecks'
+  | 'book'
 
 // The deck-style building blocks of a chapter. Text is real HTML, and screens are cropped
 // screenshots, so nothing on the page is a picture of a slide.
@@ -71,11 +106,13 @@ export type CaseStudyBlock =
       quote?: { text: string; by: string }
       note?: string
     }
-  // Cards in a grid. With `icon`s they are tiles; without, they are hairline-topped notes.
+  // Cards in a grid. With `icon`s they are tiles; without, they are hairline-topped notes. `list`
+  // keeps the hairline notes and sets each icon small beside its title.
   | {
       kind: 'cards'
       title?: string
       columns?: 2 | 3
+      list?: boolean
       items: { title: string; body?: string; icon?: IconName; visual?: VisualName; image?: CaseStudyImage }[]
     }
   // A row of screens. `scroll` makes it a horizontal slider with soft edges instead of a fitted row.
@@ -87,10 +124,20 @@ export type CaseStudyBlock =
       height?: number
       // Landscape screenshots fill their column instead of being sized like phones.
       variant?: 'phone' | 'wide'
+      // Wide rows only: crop every screen to this aspect ratio (e.g. '1120 / 682'), from the top
+      // left, so paired shots share a height and their captions line up. The lightbox shows the
+      // whole image.
+      aspect?: string
       columns?: number
     }
   // Screens each with a title and a note beside them.
-  | { kind: 'features'; title?: string; items: (CaseStudyScreen & { title: string; body: string })[] }
+  // Screens with a title and note each. `wide` sets landscape boards side by side, text below.
+  | {
+      kind: 'features'
+      title?: string
+      variant?: 'wide'
+      items: (CaseStudyScreen & { title: string; body: string })[]
+    }
   // Where we expected people to look versus where they did.
   | {
       kind: 'paths'
