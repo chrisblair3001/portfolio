@@ -129,10 +129,10 @@ export default function Bio() {
             <p className={`${MONO} text-label`}>Design leader · Atlanta</p>
           </div>
           <p className="text-[18px] leading-[1.6] text-pretty text-body">
-            I’ve never stopped designing, and I don’t plan to. Staying hands-on keeps my feedback specific
-            and keeps me honest about what’s actually hard. I’d rather sit next to a designer and work a
-            problem through than send notes from a distance. The best leaders I’ve had could still do the
-            job, and that’s the kind of leader I try to be.
+            I lead design teams, and I still love doing the work myself. Staying hands-on keeps me close to
+            the craft and to the people doing it. My favorite work happens alongside product and
+            engineering, figuring things out together. And I make sure leadership sees the thinking behind
+            the work, not just the pixels.
           </p>
           {/* On phones the three share one row equally instead of wrapping. */}
           <div className="flex gap-3 max-sm:gap-2">

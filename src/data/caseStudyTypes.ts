@@ -13,7 +13,11 @@ export type CaseStudyImage = {
 // browser toolbar. `frame` draws a small window around it ("window", the default, for app screens) or
 // none for pictures that are already a composed slide. `position` is a CSS object-position, for
 // steering the crop.
-export type CaseStudyCover = CaseStudyImage & { position?: string; frame?: 'window' | 'none' }
+// `phones` replaces the single picture with phone cutouts rising from the bottom of the card: each is
+// placed by its centre (`x`) and top (`y`) as a percentage of the card, and sized by `width`. Later
+// phones sit in front. `src` and `alt` still describe the cover as a whole.
+export type CoverPhone = { src: string; x: number; y: number; width: number }
+export type CaseStudyCover = CaseStudyImage & { position?: string; frame?: 'window' | 'none'; phones?: CoverPhone[] }
 
 // `tools` lists the technologies behind a step, shown as small pills under its note. In a `chips`
 // section the note is not used: each item is one pill.
