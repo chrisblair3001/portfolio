@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import Footer from './Footer'
+import { PAGE } from './pageWidth'
 
 type PageShellProps = {
   eyebrow?: string
@@ -10,7 +11,7 @@ type PageShellProps = {
 
 export default function PageShell({ eyebrow, title, children }: PageShellProps) {
   return (
-    <div className="mx-auto flex min-h-screen max-w-[1152px] flex-col gap-10 px-[clamp(24px,6vw,80px)] pt-16 pb-12 sm:gap-14 sm:pt-20">
+    <div className={`${PAGE} flex min-h-screen flex-col gap-10 pt-16 pb-12 sm:gap-14 sm:pt-20`}>
       <div className="flex flex-col gap-8 sm:gap-12">
         <Link
           to="/"

@@ -11,7 +11,7 @@ const { PortfolioProvider, Header, CaseStudies } = window.Portfolio;
 
 <PortfolioProvider>
   <main style={{ background: 'var(--color-bg)', color: 'var(--color-body)', fontFamily: 'var(--font-sans)' }}>
-    <div style={{ maxWidth: 1152, margin: '0 auto', padding: '0 clamp(24px, 6vw, 80px)' }}>
+    <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 clamp(24px, 6vw, 80px)' }}>
       <Header />
     </div>
   </main>
@@ -26,7 +26,7 @@ const { PortfolioProvider, Header, CaseStudies } = window.Portfolio;
 - Gradient text, used sparingly. The home hero's accent phrase uses `DRIFT_GRADIENT` from `ParticleText`: a mostly-mint radial gradient with a near-white glow left of centre and lavender as an edge accent, drifting slowly. Case study titles and figures use `background-image: linear-gradient(93deg, var(--color-g1) 0%, var(--color-g2) 58%, var(--color-g3) 100%); background-clip: text; color: transparent`. Give gradient letters padding with an equal negative margin (`padding: .2em .14em; margin: -.2em -.14em`) so overhangs are not clipped.
 - Shapes: pills are fully rounded (`border-radius: 9999px`) with a 1px `border` outline and `bg` fill; on hover they fill with `ink` and the text turns `bg` (200ms). Images are `border-radius: 4px` to `6px`, with a 1px `hairline` border where they sit on the page. No shadows. Everything else is square and flat.
 - Motion is restrained: `Reveal` fades a section up by 40px once as it scrolls into view; case study cards show the cover in a small window on a tinted stage (`#181716`), and on hover the stage lightens and the window lifts 6px and scales to 1.02 over 700ms on one ease-out curve; respect `prefers-reduced-motion`.
-- Layout: a centered column, `max-width: 1152px` on the home page and simple pages, 1440px with 1280px of content on case study pages, with `clamp(24px, 6vw, 80px)` side padding. Home sections are at least one viewport tall.
+- Layout: every page uses the same centered column, `max-width: 1280px` with `clamp(24px, 6vw, 80px)` side padding (`PAGE` in `src/components/pageWidth.ts`), so the header and content edges don't move between routes. Home sections are at least one viewport tall.
 
 ### Where to look
 

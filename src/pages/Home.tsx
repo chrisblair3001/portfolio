@@ -7,8 +7,9 @@ import Reveal from '../components/Reveal'
 import SectionDots from '../components/SectionDots'
 import StickyHeader from '../components/StickyHeader'
 import { caseStudies } from '../data/caseStudies'
+import { PAGE } from '../components/pageWidth'
 
-const SECTION = 'mx-auto flex min-h-screen w-full max-w-[1152px] flex-col justify-center px-[clamp(24px,6vw,80px)] py-[120px]'
+const SECTION = `${PAGE} flex min-h-screen flex-col justify-center py-[120px]`
 
 // Soft scroll-snap while the homepage is mounted. "proximity" only pulls toward a section start once
 // the scroll has settled near one, so it never fights the scroll gesture. It is set on <html> from
@@ -46,7 +47,7 @@ export default function Home() {
         </Reveal>
       </section>
 
-      <div className="mx-auto w-full max-w-[1152px] px-[clamp(24px,6vw,80px)] pb-12">
+      <div className={`${PAGE} pb-12`}>
         <Footer />
       </div>
     </div>
