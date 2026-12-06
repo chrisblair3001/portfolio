@@ -1,13 +1,9 @@
 import { useEffect, useState } from 'react'
 import Header from './Header'
+import { PAGE } from './pageWidth'
 
-type StickyHeaderProps = {
-  // `wide` lines the header up with the case study pages' wider (1280px) column; the default
-  // matches the home page and the simpler pages.
-  wide?: boolean
-}
-
-export default function StickyHeader({ wide = false }: StickyHeaderProps) {
+// The header sits in the same page column as every route's content, so it doesn't shift between pages.
+export default function StickyHeader() {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -23,11 +19,7 @@ export default function StickyHeader({ wide = false }: StickyHeaderProps) {
         scrolled ? 'border-hairline bg-bg/90 backdrop-blur-sm' : 'border-transparent bg-transparent'
       }`}
     >
-      <div
-        className={`mx-auto py-4 sm:py-5 ${
-          wide ? 'max-w-[1280px] px-6 sm:px-10 lg:px-20' : 'max-w-[1152px] px-[clamp(24px,6vw,80px)]'
-        }`}
-      >
+      <div className={`${PAGE} py-4 sm:py-5`}>
         <Header />
       </div>
     </div>

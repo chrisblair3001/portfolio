@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import Footer from '../components/Footer'
+import { PAGE } from '../components/pageWidth'
 
 type Role = {
   title: string
@@ -309,7 +310,7 @@ export default function Resume() {
   }, [])
 
   return (
-    <div className="resume-root mx-auto min-h-screen max-w-[1152px] px-6 pt-14 pb-20 sm:px-10 sm:pt-16 lg:px-[clamp(24px,6vw,80px)] print:min-h-0">
+    <div className={`${PAGE} resume-root min-h-screen pt-14 pb-20 sm:pt-16 print:min-h-0`}>
       <div className="resume-chrome flex items-center justify-between print:hidden">
         <Link
           to="/"

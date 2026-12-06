@@ -412,9 +412,9 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '02',
         title: 'Deep Research',
-        headline: 'Deep research shows its plan first',
+        headline: 'Review the plan, then let it research',
         body: [
-          "Nobody wants to hand off a task, wait twenty minutes and get an answer they can't check. So Deep Research shows its plan first and lets you change it, here adding a step to compare against our own pricing. Then it shows progress as it works, so a few minutes of waiting doesn't feel like a black box. Design pushed for a pause button so people can step in before the agent drifts off track. The output is a real report you can open, share and keep.",
+          "Nobody wants to hand off a task, wait twenty minutes and get back an answer they can't check. So before it starts, Deep Research lays out its plan and lets you edit it. In the video, that means adding a step to compare against our own pricing. While it works, it shows its progress, so the wait never feels like a black box. Design also pushed for a pause button, so people can step in before the agent drifts off track. What comes back is a real report you can open, share and keep.",
         ],
         blocks: [
           {
@@ -874,7 +874,7 @@ export const caseStudies: CaseStudy[] = [
       {
         index: '04',
         title: 'Concepts',
-        headline: 'Choosing between the Hub, the Assistant and Heartbeat',
+        headline: 'Three concepts worth putting in front of leadership',
         body: [
           "We showed all three to stakeholders, so leadership was choosing between real options. Some of Heartbeat's thinking carried into the Hub's recommendations.",
         ],

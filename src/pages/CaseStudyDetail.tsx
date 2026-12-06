@@ -11,6 +11,7 @@ import ImageGallery from '../components/ImageGallery'
 import StackBlock from '../components/StackBlock'
 import StickyHeader from '../components/StickyHeader'
 import { caseStudies } from '../data/caseStudies'
+import { PAGE } from '../components/pageWidth'
 
 const CREDIT_LABEL = 'font-mono text-[11.5px] font-medium tracking-[0.08em] text-label uppercase'
 
@@ -21,7 +22,7 @@ export default function CaseStudyDetail() {
 
   if (!study) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-[1280px] flex-col items-start justify-center gap-6 px-6 sm:px-10 lg:px-20">
+      <div className={`${PAGE} flex min-h-screen flex-col items-start justify-center gap-6`}>
         <p className="font-display text-[clamp(32px,5vw,48px)] leading-[0.95] font-bold tracking-[-0.045em] text-heading">
           Case study not found
         </p>
@@ -43,9 +44,9 @@ export default function CaseStudyDetail() {
 
   return (
     <div className="min-h-screen w-full bg-bg">
-      <StickyHeader wide />
+      <StickyHeader />
 
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-6 pt-36 pb-28 sm:gap-20 sm:px-10 sm:pt-40 sm:pb-[156px] lg:px-20 lg:pt-48">
+      <div className={`${PAGE} flex flex-col gap-16 pt-36 pb-28 sm:gap-20 sm:pt-40 sm:pb-[156px] lg:pt-48`}>
         <div className="flex flex-col gap-10">
           <div className="flex w-full flex-col gap-6 sm:gap-8">
             <h1 className="font-display text-[clamp(56px,9vw,96px)] leading-[0.92] font-bold tracking-[-0.05em] text-heading">
@@ -194,7 +195,7 @@ export default function CaseStudyDetail() {
 
       {study.metrics && !study.tldr && (
         <div className="w-full border-y border-hairline py-16 sm:py-20">
-          <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-6 sm:px-10 lg:px-20">
+          <div className={`${PAGE} flex flex-col gap-8`}>
             <p className="font-mono text-[13px] font-medium tracking-[0.06em] text-label uppercase">
               Results
             </p>
@@ -212,7 +213,7 @@ export default function CaseStudyDetail() {
         </div>
       )}
 
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-6 pt-20 pb-12 sm:gap-20 sm:px-10 lg:px-20">
+      <div className={`${PAGE} flex flex-col gap-16 pt-20 pb-12 sm:gap-20`}>
         {others.length > 0 && <CaseStudies studies={others} heading="More case studies" />}
         <Footer />
       </div>
